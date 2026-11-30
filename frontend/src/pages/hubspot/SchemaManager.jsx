@@ -4,6 +4,7 @@ import {
   Download, Plus, Table, Layers, FileSpreadsheet, ArrowRight, ChevronDown, Check, Filter, Sparkles
 } from 'lucide-react';
 import { request } from '../../hooks/useApi.js';
+import { PageShell } from '../../components/layout/PageShell.jsx';
 
 /* ─── helpers ─────────────────────────────────────────────────────────────── */
 function slugify(text, maxLen = 50) {
@@ -91,7 +92,7 @@ function TabBar({ active, onChange }) {
             : 'text-slate-600 hover:text-slate-900'
         }`}
       >
-        Property Creation Group Wise
+        Property Creation
       </button>
     </div>
   );
@@ -570,6 +571,10 @@ function PropertiesTab({ onShowToast, sharedState }) {
     const targetGroup = manualForm.groupName === '__new__' ? slugify(manualForm.customGroupName) : manualForm.groupName;
     if (!targetGroup) { onShowToast?.('Please choose or enter a property group name.', 'error'); return; }
     if (!manualForm.name.trim() || !manualForm.label.trim()) { onShowToast?.('Property name and label are required.', 'error'); return; }
+    const needsOpts = manualForm.type === 'enumeration';
+    const optionRows = Array.isArray(manualForm.optionRows) ? manualForm.optionRows : [];
+    if (needsOpts && optionRows.length === 0) { onShowToast?.('Please add at least one option for dropdown/checkbox properties.', 'error'); return; }
+    const apiOptions = optionRows.map((o, i) => ({ label: o.label, value: o.value || slugify(o.label), displayOrder: i + 1, hidden: false }));
     setCreatingSingle(true);
     try {
       if (manualForm.groupName === '__new__') {
@@ -577,13 +582,14 @@ function PropertiesTab({ onShowToast, sharedState }) {
       }
       const res = await request(`/api/hubspot/schema/properties/${encodeURIComponent(selectedObject)}`, 'POST', {
         groupName: targetGroup, name: manualForm.name, label: manualForm.label,
-        type: manualForm.type, fieldType: manualForm.fieldType, description: manualForm.description, options: manualForm.options
+        type: manualForm.type, fieldType: manualForm.fieldType, description: manualForm.description,
+        ...(needsOpts && apiOptions.length ? { options: apiOptions } : {})
       });
       if (res.status === 'already_exists') {
         onShowToast?.(`Property "${manualForm.label}" already exists in HubSpot.`, 'info');
       } else {
         onShowToast?.(`Property "${manualForm.label}" created in group "${targetGroup}"!`, 'success');
-        setManualForm(p => ({ ...p, name:'', label:'', description:'', options:'', customGroupName:'', autoName:true }));
+        setManualForm(p => ({ ...p, name:'', label:'', description:'', options:'', optionRows:[], customGroupName:'', autoName:true }));
       }
       loadGroups(selectedObject);
       loadExistingProperties(selectedObject);
@@ -616,10 +622,29 @@ function PropertiesTab({ onShowToast, sharedState }) {
     finally { setParsing(false); if (fileRef.current) fileRef.current.value = ''; }
   };
 
+  const parseOptions = (optStr) => {
+    if (!optStr || !optStr.trim()) return [];
+    return optStr.split(';').map((pair, idx) => {
+      const [lbl, val] = pair.split('|');
+      const cleanLabel = (lbl || '').trim();
+      const cleanValue = (val || lbl || '').trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+      return { label: cleanLabel, value: cleanValue || `option_${idx + 1}`, displayOrder: idx + 1, hidden: false };
+    }).filter(o => o.label);
+  };
+
   const handleDownloadSampleCsv = () => {
-    const blob = new Blob([
-      'Field Name,HubSpot Field Type,HubSpot Groups\r\nFavorite Food,Single-line text,Contact Information\r\nCustomer Status,Dropdown select,Contact Information\r\nAccount Balance,Number (currency),System Information\r\nContract Start Date,Date picker,Lead Information\r\nAuto Renew Enabled,Single checkbox,Lead Information\r\nSpecial Instructions,Multi-line text,Lead Information'
-    ], { type: 'text/csv;charset=utf-8;' });
+    const rows = [
+      ['Label', 'Field Name', 'HubSpot Field Type', 'HubSpot Groups', 'Options'],
+      ['Favorite Food', 'favorite_food', 'Single-line text', 'Contact Information', ''],
+      ['Customer Status', 'customer_status', 'Dropdown select', 'Contact Information', 'Active|active;Inactive|inactive;Pending|pending'],
+      ['Interests', 'interests', 'Multiple checkboxes', 'Contact Information', 'Marketing|marketing;Sales|sales;Support|support'],
+      ['Account Balance', 'account_balance', 'Number (currency)', 'System Information', ''],
+      ['Contract Start Date', 'contract_start_date', 'Date picker', 'Lead Information', ''],
+      ['Auto Renew Enabled', 'auto_renew_enabled', 'Single checkbox (Yes/No)', 'Lead Information', ''],
+      ['Special Instructions', 'special_instructions', 'Multi-line text', 'Lead Information', ''],
+    ];
+    const csv = rows.map(r => r.map(c => c.includes(',') || c.includes(';') ? `"${c}"` : c).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = 'sample_properties.csv'; a.click();
     URL.revokeObjectURL(url);
@@ -707,9 +732,11 @@ function PropertiesTab({ onShowToast, sharedState }) {
     if (!columnMap.groupName && !fixedGroup) { onShowToast?.('Please map a Group Name column or select a fixed group.', 'error'); return; }
 
     setCreatingBatch(true); setBatchResults(null);
+    const needsOptions = (ft) => ft === 'select' || ft === 'checkbox';
     const payload = annotatedRows.map(r => {
       const pDesc = columnMap.description && r.rawRow[columnMap.description] ? safeStr(r.rawRow[columnMap.description]).trim() : '';
-      const pOpts = columnMap.options     && r.rawRow[columnMap.options]     ? safeStr(r.rawRow[columnMap.options]).trim()     : '';
+      const rawOpts = columnMap.options && r.rawRow[columnMap.options] ? safeStr(r.rawRow[columnMap.options]).trim() : '';
+      const parsedOptions = needsOptions(r.resolvedFieldType) ? parseOptions(rawOpts) : [];
       return {
         groupName: r.gName,
         groupLabel: r.rawGroup,
@@ -718,7 +745,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
         type: r.resolvedType,
         fieldType: r.resolvedFieldType,
         description: pDesc,
-        options: pOpts
+        ...(parsedOptions.length ? { options: parsedOptions } : {})
       };
     }).filter(p => p.name && p.label && p.groupName);
 
@@ -802,7 +829,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-slate-800">Upload CSV / XLSX for {selectedObjLabel} Properties</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Auto-detects <code className="font-mono text-slate-700 bg-slate-100 px-1 py-0.5 rounded">Field Name</code>, <code className="font-mono text-slate-700 bg-slate-100 px-1 py-0.5 rounded">HubSpot Field Type</code>, and <code className="font-mono text-slate-700 bg-slate-100 px-1 py-0.5 rounded">HubSpot Groups</code>.</p>
+              <p className="text-xs text-slate-400 mt-0.5">Auto-detects <code className="font-mono text-slate-700 bg-slate-100 px-1 py-0.5 rounded">Label</code>, <code className="font-mono text-slate-700 bg-slate-100 px-1 py-0.5 rounded">Field Name</code>, <code className="font-mono text-slate-700 bg-slate-100 px-1 py-0.5 rounded">HubSpot Field Type</code>, <code className="font-mono text-slate-700 bg-slate-100 px-1 py-0.5 rounded">HubSpot Groups</code>, and <code className="font-mono text-slate-700 bg-slate-100 px-1 py-0.5 rounded">Options</code>.</p>
             </div>
             <button type="button" onClick={handleDownloadSampleCsv}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer self-start sm:self-auto shrink-0 shadow-xs">
@@ -864,18 +891,19 @@ function PropertiesTab({ onShowToast, sharedState }) {
               </div>
 
               {/* Column mapping grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { key:'label',     title:'Field Name / Label',   hint:'e.g. "Field Name"', required: true },
-                  { key:'name',      title:'Internal Name (name)', hint:'Auto-slugified lowercase alphanumeric' },
-                  { key:'fieldType', title:'Field Type column',    hint:'e.g. "HubSpot Field Type" (auto-translated)' },
+                  { key:'label',     title:'Label / Field Name',    hint:'e.g. "Label" or "Field Name"', required: true },
+                  { key:'name',      title:'Internal Name (name)',  hint:'Auto-slugified if blank' },
+                  { key:'fieldType', title:'Field Type column',     hint:'e.g. "HubSpot Field Type"' },
+                  { key:'options',   title:'Options column',        hint:'For dropdown/checkbox: Label|value;Label2|value2' },
                 ].map(({ key, title, hint, required }) => (
                   <label key={key} className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                     <span>{title} {required && <span className="text-rose-500">*</span>}</span>
                     <select value={columnMap[key]}
                       onChange={e => setColumnMap(p => key === 'fieldType' ? { ...p, fieldType: e.target.value, type: e.target.value } : { ...p, [key]: e.target.value, ...(key === 'label' && p.name === p.label ? { name: e.target.value } : {}) })}
                       className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#ff7a59]/30">
-                      <option value="">-- Choose column {key === 'name' ? '(Auto-generate)' : ''} --</option>
+                      <option value="">-- Choose column {key === 'name' ? '(Auto-generate)' : key === 'options' ? '(optional)' : ''} --</option>
                       {fileData.headers.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
                     <span className="text-[10px] font-normal text-slate-400">{hint}</span>
@@ -1099,12 +1127,70 @@ function PropertiesTab({ onShowToast, sharedState }) {
                 className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30" />
             </div>
             {(manualForm.type === 'enumeration') && (
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Options (comma-separated)</label>
-                <input type="text" placeholder="Option A, Option B, Option C" value={manualForm.options}
-                  onChange={e => setManualForm(p => ({ ...p, options: e.target.value }))}
-                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30" />
-                <span className="text-[10px] text-slate-400 mt-1 block">These become the selectable choices in HubSpot.</span>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700">
+                    Options <span className="text-rose-500">*</span>
+                    <span className="ml-1.5 font-normal text-slate-400">(required for dropdown / checkbox)</span>
+                  </label>
+                  <button type="button"
+                    onClick={() => {
+                      const opts = Array.isArray(manualForm.optionRows) ? manualForm.optionRows : [];
+                      setManualForm(p => ({ ...p, optionRows: [...opts, { label: '', value: '', displayOrder: opts.length + 1, hidden: false }] }));
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#df6d50] border border-orange-200 bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                    <Plus size={11} /> Add Option
+                  </button>
+                </div>
+                <div className="flex flex-col gap-2">
+                  {(Array.isArray(manualForm.optionRows) ? manualForm.optionRows : []).map((opt, i) => (
+                    <div key={i} className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2">
+                      <span className="text-[10px] text-slate-400 font-mono w-5 shrink-0">{i + 1}</span>
+                      <input
+                        type="text"
+                        placeholder="Label (e.g. Active)"
+                        value={opt.label}
+                        onChange={e => {
+                          const rows = [...manualForm.optionRows];
+                          const lbl = e.target.value;
+                          rows[i] = { ...rows[i], label: lbl, value: rows[i].valueEdited ? rows[i].value : lbl.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') };
+                          setManualForm(p => ({ ...p, optionRows: rows }));
+                        }}
+                        className="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Value (internal)"
+                        value={opt.value}
+                        onChange={e => {
+                          const rows = [...manualForm.optionRows];
+                          rows[i] = { ...rows[i], value: e.target.value, valueEdited: true };
+                          setManualForm(p => ({ ...p, optionRows: rows }));
+                        }}
+                        className="w-36 font-mono border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                      />
+                      <button type="button"
+                        onClick={() => {
+                          const rows = manualForm.optionRows.filter((_, j) => j !== i).map((o, j) => ({ ...o, displayOrder: j + 1 }));
+                          setManualForm(p => ({ ...p, optionRows: rows }));
+                        }}
+                        className="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition cursor-pointer">
+                        <XCircle size={14} />
+                      </button>
+                    </div>
+                  ))}
+                  {(!manualForm.optionRows || manualForm.optionRows.length === 0) && (
+                    <div className="text-[11px] text-slate-400 italic px-2 py-3 bg-slate-50 border border-dashed border-slate-200 rounded-xl text-center">
+                      No options yet. Click "Add Option" to add choices.
+                    </div>
+                  )}
+                </div>
+                <p className="text-[10px] text-slate-400">Label is shown to users. Value is stored internally (auto-filled from label).</p>
+              </div>
+            )}
+            {(manualForm.type === 'bool') && (
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500">
+                Single checkbox stores <code className="font-mono text-slate-700">true</code> or <code className="font-mono text-slate-700">false</code>. No options needed.
               </div>
             )}
             <div className="pt-2 flex justify-end">
@@ -1162,8 +1248,19 @@ function PropertiesTab({ onShowToast, sharedState }) {
 }
 
 /* ─── Root SchemaManager component ───────────────────────────────────────── */
-export function SchemaManager({ onShowToast }) {
-  const [activeTab, setActiveTab] = useState('groups');
+export function SchemaManager({ onShowToast, initialTab = 'groups', onNavigate }) {
+  const [activeTab, setActiveTab] = useState(initialTab);
+
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    if (onNavigate) {
+      onNavigate(tab === 'groups' ? 'object-group-creation' : 'property-creation');
+    }
+  };
 
   // Shared portal/object state — lifted so both tabs share it without re-fetching
   const [objects, setObjects]           = useState([]);
@@ -1190,20 +1287,20 @@ export function SchemaManager({ onShowToast }) {
   const sharedState = { objects, selectedObject, setSelectedObject, portalMeta, loadingObjects, loadObjects };
 
   return (
-    <div className="p-8 max-w-6xl mx-auto flex flex-col gap-6">
-      {/* Page header + tab switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Object Group &amp; Property Creation</h1>
-          <p className="text-xs text-slate-500 mt-1">Manage HubSpot CRM schema — create property groups and properties via the Properties API (2026-09).</p>
-        </div>
-        <TabBar active={activeTab} onChange={setActiveTab} />
-      </div>
-
+    <PageShell
+      icon={<Settings2 size={18} />}
+      title={activeTab === 'groups' ? 'Object Group Creation' : 'Property Creation'}
+      subtitle={
+        activeTab === 'groups'
+          ? 'Create custom property groups on HubSpot objects using the Properties API (2026-09).'
+          : 'Create custom properties in HubSpot objects group-wise using the Properties API (2026-09).'
+      }
+      rightSlot={<TabBar active={activeTab} onChange={handleTabChange} />}
+    >
       {/* Active tab content */}
       {activeTab === 'groups'
-        ? <GroupsTab    onShowToast={onShowToast} onSwitchTab={setActiveTab} sharedState={sharedState} />
+        ? <GroupsTab    onShowToast={onShowToast} onSwitchTab={handleTabChange} sharedState={sharedState} />
         : <PropertiesTab onShowToast={onShowToast} sharedState={sharedState} />}
-    </div>
+    </PageShell>
   );
 }

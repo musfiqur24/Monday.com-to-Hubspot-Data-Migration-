@@ -10,7 +10,7 @@ export function Topbar({ activeModule, isConnected }) {
       case 'schema-manager':
       case 'object-group-creation':
       case 'property-creation':
-        return 'HubSpot / Object Group & Property Creation';
+        return 'HubSpot / Property Creation';
       case 'monday':
         return 'Monday to HubSpot';
       case 'history':

@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
   RefreshCw, Download, FileText, Search, ChevronLeft, ChevronRight,
-  Activity, Trash2, AlertTriangle, CheckSquare, X,
+  Activity, Trash2, AlertTriangle, CheckSquare, X, History,
 } from 'lucide-react';
 import { request, downloadFile } from '../hooks/useApi.js';
 import { LoadingOverlay } from '../components/ui/Loader.jsx';
+import { PageShell } from '../components/layout/PageShell.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 
 /* ─── helpers ─────────────────────────────────────────────────────────────── */
@@ -344,7 +345,22 @@ export function MigrationHistory({ onShowToast }) {
 
   /* ─── render ─────────────────────────────────────────────────────────────── */
   return (
-    <div className="py-6 px-6 w-full">
+    <PageShell
+      icon={<History size={18} />}
+      title="Migration history"
+      subtitle="Every past migration run, exported report and verified batch record."
+      rightSlot={
+        <button
+          type="button"
+          onClick={() => fetchHistory({ notify: true })}
+          disabled={loading}
+          className="flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-[13px] font-medium text-slate-600 hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer shadow-xs"
+        >
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+      }
+    >
       <LoadingOverlay show={loading && !data} title="Loading migration history…" sub="Please wait" />
 
       {/* Confirmation Modal */}
@@ -358,26 +374,6 @@ export function MigrationHistory({ onShowToast }) {
         onConfirm={modalState.onConfirm}
         onCancel={closeModal}
       />
-
-      {/* Header */}
-      <div className="flex items-start justify-between mb-5">
-        <div>
-          <div className="text-[11px] font-bold tracking-widest text-slate-400 mb-1 uppercase">Your Migration Workspace</div>
-          <h1 className="text-[2rem] font-black text-slate-900 leading-tight">
-            Migration history<span className="text-[#ff7a59]">.</span>
-          </h1>
-          <p className="text-slate-500 mt-0.5 text-[13px]">Every past migration run, exported report and verified batch record.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => fetchHistory({ notify: true })}
-          disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 bg-white text-[13px] font-medium text-slate-600 hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer shadow-xs"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
-        </button>
-      </div>
 
       {/* Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
@@ -712,6 +708,6 @@ export function MigrationHistory({ onShowToast }) {
           </div>
         </article>
       )}
-    </div>
+    </PageShell>
   );
 }

@@ -3,11 +3,12 @@ import {
   Upload, RefreshCw, Download, Play, Square, RotateCcw,
   CheckCircle, AlertTriangle, XCircle, Wifi, WifiOff,
   ChevronDown, ChevronUp, Search, FileText, Users, File,
-  Settings, Trash2, Clock, X
+  Settings, Trash2, Clock, X, ArrowRightLeft
 } from 'lucide-react';
 import { request, downloadFile } from '../../hooks/useApi.js';
 import { useSSE } from '../../hooks/useSSE.js';
 import { LoadingOverlay } from '../../components/ui/Loader.jsx';
+import { PageShell } from '../../components/layout/PageShell.jsx';
 import { StepperBar } from '../../components/ui/StepperBar.jsx';
 import { PropertyPicker } from '../../components/ui/PropertyPicker.jsx';
 import { ActivityLog } from '../../components/ui/ActivityLog.jsx';
@@ -705,15 +706,12 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
 
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <div className="py-6 px-8 w-full max-w-[1500px]">
+    <PageShell
+      icon={<ArrowRightLeft size={18} />}
+      title="Monday → HubSpot Migration"
+      subtitle="Map Monday.com workbook columns to HubSpot contact properties and run your migration."
+    >
       <LoadingOverlay show={busy} title={busyMsg} sub={busySub} />
-
-      <h1 className="text-[1.9rem] font-black text-slate-900 leading-tight mb-1">
-        Monday → HubSpot Migration
-      </h1>
-      <p className="text-slate-500 text-[13px] mb-6">
-        Map Monday.com workbook columns to HubSpot contact properties and run your migration.
-      </p>
 
       <StepperBar
         steps={STEPS}
@@ -1570,6 +1568,6 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
           </button>
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, LayoutDashboard } from 'lucide-react';
 import { request } from '../hooks/useApi.js';
 import { LoadingOverlay } from '../components/ui/Loader.jsx';
+import { PageShell } from '../components/layout/PageShell.jsx';
 
 const COLORS = ['#ff785a', '#6983ee', '#24b8a6', '#af7dea', '#e3b34f', '#6aadc4'];
 const color = (i) => COLORS[i % COLORS.length];
@@ -134,17 +135,11 @@ export function Dashboard({ onShowToast }) {
   const objects = data ? data.objects.map((o) => [o.name, o.count, o.source]) : [];
 
   return (
-    <div className="py-6 px-8 w-full max-w-[1700px]">
-      <LoadingOverlay show={loading && !data} title="Loading dashboard…" sub="Fetching migration data" />
-
-      <div className="flex items-start justify-between mb-6">
-        <div>
-          <div className="text-[11px] font-bold tracking-widest text-slate-400 mb-1 uppercase">Your Migration Workspace</div>
-          <h1 className="text-[2.2rem] font-black text-slate-900 leading-tight">
-            Migration overview<span className="text-[#ff7a59]">.</span>
-          </h1>
-          <p className="text-slate-500 mt-1 text-[13px]">Every record. One clear view.</p>
-        </div>
+    <PageShell
+      icon={<LayoutDashboard size={18} />}
+      title="Migration overview"
+      subtitle="Every record. One clear view."
+      rightSlot={
         <button
           type="button"
           onClick={() => refresh({ notifySuccess: true })}
@@ -154,7 +149,9 @@ export function Dashboard({ onShowToast }) {
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
-      </div>
+      }
+    >
+      <LoadingOverlay show={loading && !data} title="Loading dashboard…" sub="Fetching migration data" />
 
       {/* Metric cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -247,7 +244,7 @@ export function Dashboard({ onShowToast }) {
           {data ? `Updated ${new Date(data.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · Refreshes every 30 seconds` : 'Loading dashboard…'}
         </div>
       </article>
-    </div>
+    </PageShell>
   );
 }
 

@@ -65,10 +65,10 @@ function AppInner() {
         return <DataMigrate key={activeModule} onShowToast={showToast} />;
       case 'data-migrate-association':
         return <AssociationMigration key={activeModule} onShowToast={showToast} />;
+      case 'property-creation':
       case 'schema-manager':
       case 'object-group-creation':
-      case 'property-creation':
-        return <SchemaManager key={activeModule} onShowToast={showToast} />;
+        return <SchemaManager key="property-creation" initialTab="properties" onNavigate={handleSelectModule} onShowToast={showToast} />;
       case 'monday':
         return <MondayMigration key={activeModule} onShowToast={showToast} initialStep={mondayStep} onStepChange={setMondayStep} />;
       case 'history':

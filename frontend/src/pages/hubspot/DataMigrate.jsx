@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Upload, RefreshCw, Download, Play, Square, RotateCcw } from 'lucide-react';
+import { Upload, RefreshCw, Download, Play, Square, RotateCcw, Database } from 'lucide-react';
 import { request, downloadFile } from '../../hooks/useApi.js';
 import { LoadingOverlay } from '../../components/ui/Loader.jsx';
+import { PageShell } from '../../components/layout/PageShell.jsx';
 import { StepperBar } from '../../components/ui/StepperBar.jsx';
 import { PropertyPicker } from '../../components/ui/PropertyPicker.jsx';
 import { ActivityLog } from '../../components/ui/ActivityLog.jsx';
@@ -396,11 +397,12 @@ export function DataMigrate({ onShowToast }) {
 
   // ─── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="py-6 px-8 w-full max-w-[1500px]">
+    <PageShell
+      icon={<Database size={18} />}
+      title="Data Migrate"
+      subtitle="Import workbook records into your destination HubSpot account."
+    >
       <LoadingOverlay show={busy} title={busyMsg} sub={busySub} />
-
-      <h1 className="text-[1.9rem] font-black text-slate-900 leading-tight mb-1">Data Migrate</h1>
-      <p className="text-slate-500 text-[13px] mb-6">Import workbook records into your destination HubSpot account.</p>
 
       <StepperBar steps={STEPS} current={step} onSelect={navigate} canAdvance={Boolean(workbook && selectedObject)} />
 
@@ -854,7 +856,7 @@ export function DataMigrate({ onShowToast }) {
           </button>
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }
 

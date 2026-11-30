@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { request, downloadFile } from '../../hooks/useApi.js';
 import { LoadingOverlay } from '../../components/ui/Loader.jsx';
+import { PageShell } from '../../components/layout/PageShell.jsx';
 import { StepperBar } from '../../components/ui/StepperBar.jsx';
 import { ActivityLog } from '../../components/ui/ActivityLog.jsx';
 import { ProgressBar } from '../../components/ui/ProgressBar.jsx';
@@ -972,60 +973,49 @@ export function AssociationMigration({ onShowToast }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <PageShell
+      icon={<Link2 size={18} />}
+      title="Association Migration"
+      subtitle="Migrate HubSpot object associations in bulk"
+      rightSlot={
+        status && status.phase !== 'idle' ? (
+          <Badge variant={phaseBadge(status.phase)}>{phaseLabel(status.phase)}</Badge>
+        ) : null
+      }
+    >
       <LoadingOverlay show={busy && !state.status?.running} title="Working…" sub="Please wait" />
 
-      {/* Header */}
-      <div className="bg-white border-b border-slate-200 px-8 py-5">
-        <div className="w-full max-w-[1500px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#ff7a59]/10 flex items-center justify-center">
-              <Link2 size={18} className="text-[#ff7a59]" />
-            </div>
-            <div>
-              <h1 className="text-[15px] font-bold text-slate-800">Association Migration</h1>
-              <p className="text-[12px] text-slate-500">Migrate HubSpot object associations in bulk</p>
-            </div>
-          </div>
-          {status && status.phase !== 'idle' && (
-            <Badge variant={phaseBadge(status.phase)}>{phaseLabel(status.phase)}</Badge>
-          )}
-        </div>
-      </div>
+      {/* Stepper */}
+      <StepperBar
+        steps={STEPS}
+        current={step}
+        onSelect={handleStepSelect}
+        canAdvance={canAdvance}
+      />
 
-      <div className="w-full max-w-[1500px] px-8 py-6 flex flex-col gap-6">
-        {/* Stepper */}
-        <StepperBar
-          steps={STEPS}
-          current={step}
-          onSelect={handleStepSelect}
-          canAdvance={canAdvance}
-        />
+      {/* Step content */}
+      {stepContent()}
 
-        {/* Step content */}
-        {stepContent()}
-
-        {/* Navigation */}
-        <div className="flex items-center justify-between pt-2">
+      {/* Navigation */}
+      <div className="flex items-center justify-between pt-2">
+        <Btn
+          onClick={handleBack}
+          disabled={step === 0 || busy}
+          variant="secondary"
+        >
+          ← Back
+        </Btn>
+        {step < STEPS.length - 1 && (
           <Btn
-            onClick={handleBack}
-            disabled={step === 0 || busy}
-            variant="secondary"
+            onClick={handleNext}
+            disabled={!canAdvance(step) || busy}
+            variant="primary"
           >
-            ← Back
+            Next →
           </Btn>
-          {step < STEPS.length - 1 && (
-            <Btn
-              onClick={handleNext}
-              disabled={!canAdvance(step) || busy}
-              variant="primary"
-            >
-              Next →
-            </Btn>
-          )}
-        </div>
+        )}
       </div>
-    </div>
+    </PageShell>
   );
 }
 
