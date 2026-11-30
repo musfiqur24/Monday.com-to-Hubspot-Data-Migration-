@@ -41,7 +41,7 @@ function SectionCard({ title, icon, children, className = '' }) {
     <div className={`bg-white border border-slate-200 rounded-2xl overflow-hidden ${className}`}>
       {title && (
         <div className="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100 bg-slate-50">
-          {icon && <span className="text-[#ff7a59]">{icon}</span>}
+          {icon && <span className="text-brand">{icon}</span>}
           <span className="text-[13px] font-semibold text-slate-700">{title}</span>
         </div>
       )}
@@ -53,7 +53,7 @@ function SectionCard({ title, icon, children, className = '' }) {
 function FieldLabel({ children, required }) {
   return (
     <label className="block text-[12px] font-semibold text-slate-600 mb-1.5">
-      {children}{required && <span className="text-[#ff7a59] ml-0.5">*</span>}
+      {children}{required && <span className="text-brand ml-0.5">*</span>}
     </label>
   );
 }
@@ -65,7 +65,7 @@ function SelectBox({ value, onChange, disabled, children, placeholder }) {
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className="w-full appearance-none border border-slate-200 rounded-xl px-3.5 py-2.5 text-[13px] text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 focus:border-[#ff7a59] disabled:bg-slate-50 disabled:text-slate-400 pr-8"
+        className="w-full appearance-none border border-slate-200 rounded-xl px-3.5 py-2.5 text-[13px] text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand disabled:bg-slate-50 disabled:text-slate-400 pr-8"
       >
         {placeholder && <option value="">{placeholder}</option>}
         {children}
@@ -79,7 +79,7 @@ function Btn({ children, onClick, disabled, variant = 'primary', size = 'md', ic
   const base = 'inline-flex items-center gap-1.5 font-semibold rounded-xl transition focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed';
   const sizes = { sm: 'text-[11.5px] px-3 py-1.5', md: 'text-[12.5px] px-4 py-2', lg: 'text-[13px] px-5 py-2.5' };
   const variants = {
-    primary: 'bg-[#ff7a59] hover:bg-[#e56b4c] text-white focus:ring-[#ff7a59]',
+    primary: 'bg-brand hover:bg-brand-hover text-white focus:ring-brand',
     secondary: 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 focus:ring-slate-300',
     danger: 'bg-red-500 hover:bg-red-600 text-white focus:ring-red-400',
     ghost: 'bg-transparent hover:bg-slate-100 text-slate-600 focus:ring-slate-300',
@@ -111,7 +111,7 @@ function FileUploadZone({ side, workbook, onUpload, onRemoveWorkbook, busy }) {
   return (
     <div
       className={`relative border-2 border-dashed rounded-xl p-5 text-center transition cursor-pointer
-        ${dragging ? 'border-[#ff7a59] bg-orange-50' : 'border-slate-200 hover:border-[#ff7a59]/50 hover:bg-slate-50'}
+        ${dragging ? 'border-brand bg-orange-50' : 'border-slate-200 hover:border-brand/50 hover:bg-slate-50'}
         ${busy ? 'opacity-60 pointer-events-none' : ''}`}
       onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
       onDragLeave={() => setDragging(false)}
@@ -135,10 +135,10 @@ function FileUploadZone({ side, workbook, onUpload, onRemoveWorkbook, busy }) {
               ✕
             </button>
           )}
-          <FileSpreadsheet size={22} className="text-[#ff7a59]" />
+          <FileSpreadsheet size={22} className="text-brand" />
           <p className="text-[12.5px] font-semibold text-slate-700 mt-1 truncate max-w-full">{workbook.filename}</p>
           <p className="text-[11.5px] text-slate-400">{workbook.rows?.toLocaleString()} rows · {workbook.columns?.length} columns</p>
-          <span className="text-[11px] text-[#ff7a59] mt-1">Click to replace</span>
+          <span className="text-[11px] text-brand mt-1">Click to replace</span>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-1">
@@ -284,13 +284,13 @@ function Step0({
                 <label
                   key={key}
                   className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition text-[12.5px]
-                    ${checked ? 'border-[#ff7a59]/40 bg-orange-50 text-slate-700' : 'border-slate-200 hover:border-slate-300 text-slate-600'}`}
+                    ${checked ? 'border-brand/40 bg-orange-50 text-slate-700' : 'border-slate-200 hover:border-slate-300 text-slate-600'}`}
                 >
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => onToggleLabel(key)}
-                    className="accent-[#ff7a59] w-3.5 h-3.5 shrink-0"
+                    className="accent-brand w-3.5 h-3.5 shrink-0"
                   />
                   <span className="truncate">{display}</span>
                   {lbl.category && (
@@ -437,7 +437,7 @@ function Step2({ state, onRunPreflight, busy }) {
 
       {busy && (
         <div className="bg-orange-50 border border-orange-100 rounded-2xl p-8 text-center">
-          <RefreshCw size={28} className="mx-auto text-[#ff7a59] animate-spin mb-3" />
+          <RefreshCw size={28} className="mx-auto text-brand animate-spin mb-3" />
           <p className="text-[13px] text-slate-600">Running preflight validation…</p>
         </div>
       )}
@@ -533,8 +533,8 @@ function Step3({ state, onRun, onCancel, onDownloadReport, onDownloadBackup, onR
         <SectionCard title="Run mode" icon={<Settings2 size={15} />}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition
-              ${dryRun ? 'border-[#ff7a59]/40 bg-orange-50' : 'border-slate-200 hover:border-slate-300'}`}>
-              <input type="radio" name="runMode" checked={dryRun} onChange={() => setDryRun(true)} className="mt-0.5 accent-[#ff7a59]" />
+              ${dryRun ? 'border-brand/40 bg-orange-50' : 'border-slate-200 hover:border-slate-300'}`}>
+              <input type="radio" name="runMode" checked={dryRun} onChange={() => setDryRun(true)} className="mt-0.5 accent-brand" />
               <div>
                 <div className="text-[13px] font-semibold text-slate-700">Dry run</div>
                 <div className="text-[12px] text-slate-500 mt-0.5">Simulate the migration without making any changes in HubSpot.</div>

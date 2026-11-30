@@ -368,7 +368,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-orange-100 text-[#ff7a59] flex items-center justify-center font-bold">
+            <span className="w-8 h-8 rounded-lg bg-orange-100 text-brand flex items-center justify-center font-bold">
               <Settings2 size={18} />
             </span>
             <h1 className="text-xl font-bold text-slate-800 tracking-tight">Property Creation Group Wise</h1>
@@ -389,7 +389,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
           </button>
           <button
             type="button"
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#df6d50] shadow-xs cursor-default"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-dark shadow-xs cursor-default"
           >
             Property Creation Group Wise
           </button>
@@ -419,7 +419,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                 value={selectedObject}
                 onChange={(e) => setSelectedObject(e.target.value)}
                 disabled={loadingObjects || creatingBatch || creatingSingle}
-                className="w-full appearance-none bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 focus:border-[#ff7a59] transition cursor-pointer disabled:opacity-50 pr-10"
+                className="w-full appearance-none bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition cursor-pointer disabled:opacity-50 pr-10"
               >
                 {objects.map((obj) => (
                   <option key={obj.objectTypeId} value={obj.objectTypeId}>
@@ -455,7 +455,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
           onClick={() => setMode('csv')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
             mode === 'csv'
-              ? 'bg-[#fff0eb] text-[#df6d50] border border-orange-200'
+              ? 'bg-brand-light text-brand-dark border border-orange-200'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
@@ -467,7 +467,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
           onClick={() => setMode('manual')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
             mode === 'manual'
-              ? 'bg-[#fff0eb] text-[#df6d50] border border-orange-200'
+              ? 'bg-brand-light text-brand-dark border border-orange-200'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
@@ -491,7 +491,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
               onClick={handleDownloadSampleCsv}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer self-start sm:self-auto shrink-0 shadow-xs"
             >
-              <Download size={13} className="text-[#ff7a59]" />
+              <Download size={13} className="text-brand" />
               Download Sample Properties CSV
             </button>
           </div>
@@ -499,7 +499,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
           {/* Upload Area */}
           <div
             onClick={() => fileRef.current?.click()}
-            className="border-2 border-dashed border-slate-200 hover:border-[#ff7a59]/60 hover:bg-orange-50/20 rounded-2xl p-8 flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer transition group"
+            className="border-2 border-dashed border-slate-200 hover:border-brand/60 hover:bg-orange-50/20 rounded-2xl p-8 flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer transition group"
           >
             <input
               ref={fileRef}
@@ -508,8 +508,8 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
               onChange={handleFileUpload}
               className="hidden"
             />
-            <div className="w-12 h-12 rounded-full bg-slate-50 group-hover:bg-orange-100 flex items-center justify-center text-slate-400 group-hover:text-[#ff7a59] transition">
-              {parsing ? <RefreshCw size={22} className="animate-spin text-[#ff7a59]" /> : <Upload size={22} />}
+            <div className="w-12 h-12 rounded-full bg-slate-50 group-hover:bg-orange-100 flex items-center justify-center text-slate-400 group-hover:text-brand transition">
+              {parsing ? <RefreshCw size={22} className="animate-spin text-brand" /> : <Upload size={22} />}
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-700">
@@ -528,7 +528,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
             <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/50 flex flex-col gap-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <Table size={14} className="text-[#ff7a59]" /> Detected Column Mappings
+                  <Table size={14} className="text-brand" /> Detected Column Mappings
                 </span>
                 {/* Auto-create group rule */}
                 <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer p-1.5 bg-orange-50 border border-orange-200 rounded-xl">
@@ -536,7 +536,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                     type="checkbox"
                     checked={autoCreateGroups}
                     onChange={(e) => setAutoCreateGroups(e.target.checked)}
-                    className="rounded text-[#ff7a59] focus:ring-[#ff7a59]"
+                    className="rounded text-brand focus:ring-brand"
                   />
                   <span>Create group first if it doesn't exist</span>
                 </label>
@@ -555,7 +555,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                         name="groupMode"
                         checked={!fixedGroup}
                         onChange={() => setFixedGroup('')}
-                        className="text-[#ff7a59] focus:ring-[#ff7a59]"
+                        className="text-brand focus:ring-brand"
                       />
                       <span>From CSV column (row by row)</span>
                     </label>
@@ -565,7 +565,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                         name="groupMode"
                         checked={Boolean(fixedGroup)}
                         onChange={() => setFixedGroup(groups[0]?.name || 'custom_properties')}
-                        className="text-[#ff7a59] focus:ring-[#ff7a59]"
+                        className="text-brand focus:ring-brand"
                       />
                       <span>Assign all properties to a single group</span>
                     </label>
@@ -580,7 +580,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                     <select
                       value={fixedGroup}
                       onChange={(e) => setFixedGroup(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-[#ff7a59]/30"
+                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-brand/30"
                     >
                       {groups.map((g) => (
                         <option key={g.name} value={g.name}>{g.label} ({g.name})</option>
@@ -595,7 +595,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                     <select
                       value={columnMap.groupName}
                       onChange={(e) => setColumnMap((p) => ({ ...p, groupName: e.target.value }))}
-                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-[#ff7a59]/30"
+                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-brand/30"
                     >
                       <option value="">-- Choose column --</option>
                       {fileData.headers.map((h) => (
@@ -614,7 +614,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                   <select
                     value={columnMap.label}
                     onChange={(e) => setColumnMap((p) => ({ ...p, label: e.target.value, name: p.name === p.label ? e.target.value : p.name }))}
-                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#ff7a59]/30"
+                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-brand/30"
                   >
                     <option value="">-- Choose column --</option>
                     {fileData.headers.map((h) => <option key={h} value={h}>{h}</option>)}
@@ -628,7 +628,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                   <select
                     value={columnMap.name}
                     onChange={(e) => setColumnMap((p) => ({ ...p, name: e.target.value }))}
-                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#ff7a59]/30"
+                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-brand/30"
                   >
                     <option value="">-- Auto-generate from Field Name --</option>
                     {fileData.headers.map((h) => <option key={h} value={h}>{h}</option>)}
@@ -642,7 +642,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                   <select
                     value={columnMap.fieldType}
                     onChange={(e) => setColumnMap((p) => ({ ...p, fieldType: e.target.value, type: e.target.value }))}
-                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#ff7a59]/30"
+                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-brand/30"
                   >
                     <option value="">-- Choose column (e.g. HubSpot Field Type) --</option>
                     {fileData.headers.map((h) => <option key={h} value={h}>{h}</option>)}
@@ -681,7 +681,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                             <td className="p-2.5 font-medium">
                               {rawLabel || <span className="text-slate-300 italic">empty</span>}
                             </td>
-                            <td className="p-2.5 font-mono text-[11px] text-[#df6d50]">
+                            <td className="p-2.5 font-mono text-[11px] text-brand-dark">
                               {slugify(row[columnMap.name] || rawLabel, 50) || <span className="text-slate-300 italic">empty</span>}
                             </td>
                             <td className="p-2.5">
@@ -714,7 +714,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                   type="button"
                   onClick={handleCreateBatch}
                   disabled={creatingBatch || !columnMap.label || (!columnMap.groupName && !fixedGroup)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff7a59] hover:bg-[#e56b4c] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {creatingBatch ? (
                     <>
@@ -751,7 +751,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
               <select
                 value={manualForm.groupName}
                 onChange={(e) => setManualForm((p) => ({ ...p, groupName: e.target.value }))}
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
               >
                 {groups.map((g) => (
                   <option key={g.name} value={g.name}>{g.label} ({g.name})</option>
@@ -767,7 +767,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                     placeholder="New Group Label, e.g. Contract Details"
                     value={manualForm.customGroupName}
                     onChange={(e) => setManualForm((p) => ({ ...p, customGroupName: e.target.value }))}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:ring-2 focus:ring-[#ff7a59]/30"
+                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:ring-2 focus:ring-brand/30"
                     required
                   />
                   <span className="text-[10px] text-slate-400">
@@ -788,7 +788,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                 value={manualForm.label}
                 onChange={(e) => handleManualLabelChange(e.target.value)}
                 required
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
               />
             </div>
 
@@ -803,7 +803,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                     type="checkbox"
                     checked={manualForm.autoName}
                     onChange={(e) => setManualForm((p) => ({ ...p, autoName: e.target.checked }))}
-                    className="rounded text-[#ff7a59] focus:ring-[#ff7a59]"
+                    className="rounded text-brand focus:ring-brand"
                   />
                   Auto-generate from label
                 </label>
@@ -814,7 +814,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                 value={manualForm.name}
                 onChange={(e) => setManualForm((p) => ({ ...p, name: slugify(e.target.value), autoName: false }))}
                 required
-                className="w-full font-mono text-xs border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                className="w-full font-mono text-xs border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
               />
             </div>
 
@@ -827,7 +827,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                 <select
                   value={manualForm.type}
                   onChange={(e) => handleTypeChange(e.target.value)}
-                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
                 >
                   {PROPERTY_TYPES.map((t) => (
                     <option key={t.type} value={t.type}>{t.label}</option>
@@ -842,7 +842,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                 <select
                   value={manualForm.fieldType}
                   onChange={(e) => setManualForm((p) => ({ ...p, fieldType: e.target.value }))}
-                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
                 >
                   {currentTypeConfig.fieldTypes.map((ft) => (
                     <option key={ft} value={ft}>{ft}</option>
@@ -862,7 +862,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                   placeholder="Option 1; Option 2; Option 3 (defaults to Option 1 if blank)"
                   value={manualForm.options}
                   onChange={(e) => setManualForm((p) => ({ ...p, options: e.target.value }))}
-                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
                 />
                 <span className="text-[10px] text-slate-400 mt-1 block">
                   Separate values with semicolons or commas.
@@ -880,7 +880,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                 placeholder="Optional help text shown in HubSpot"
                 value={manualForm.description}
                 onChange={(e) => setManualForm((p) => ({ ...p, description: e.target.value }))}
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
               />
             </div>
 
@@ -888,7 +888,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
               <button
                 type="submit"
                 disabled={creatingSingle || !manualForm.name || !manualForm.label}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff7a59] hover:bg-[#e56b4c] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
               >
                 {creatingSingle ? <RefreshCw size={13} className="animate-spin" /> : <Plus size={14} />}
                 Create Property

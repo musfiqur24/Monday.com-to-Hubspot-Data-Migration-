@@ -77,7 +77,7 @@ function TabBar({ active, onChange }) {
         onClick={() => onChange('groups')}
         className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
           active === 'groups'
-            ? 'bg-white text-[#df6d50] shadow-xs cursor-default'
+            ? 'bg-white text-brand-dark shadow-xs cursor-default'
             : 'text-slate-600 hover:text-slate-900'
         }`}
       >
@@ -88,7 +88,7 @@ function TabBar({ active, onChange }) {
         onClick={() => onChange('properties')}
         className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
           active === 'properties'
-            ? 'bg-white text-[#df6d50] shadow-xs cursor-default'
+            ? 'bg-white text-brand-dark shadow-xs cursor-default'
             : 'text-slate-600 hover:text-slate-900'
         }`}
       >
@@ -228,7 +228,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
     <div className="flex flex-col gap-6">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <span className="w-8 h-8 rounded-lg bg-orange-100 text-[#ff7a59] flex items-center justify-center">
+        <span className="w-8 h-8 rounded-lg bg-orange-100 text-brand flex items-center justify-center">
           <FolderPlus size={18} />
         </span>
         <div>
@@ -253,7 +253,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
                 value={selectedObject}
                 onChange={e => setSelectedObject(e.target.value)}
                 disabled={loadingObjects || creatingBatch || creatingSingle}
-                className="w-full appearance-none bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 focus:border-[#ff7a59] transition cursor-pointer disabled:opacity-50 pr-10"
+                className="w-full appearance-none bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition cursor-pointer disabled:opacity-50 pr-10"
               >
                 {objects.map(obj => <option key={obj.objectTypeId} value={obj.objectTypeId}>{obj.label} ({obj.objectTypeId})</option>)}
               </select>
@@ -266,7 +266,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
               <RefreshCw size={12} className={loadingObjects ? 'animate-spin' : ''} /> Refresh Objects
             </button>
             <button type="button" onClick={() => setShowExisting(!showExisting)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 bg-orange-50 border border-orange-200 text-[#df6d50] rounded-xl text-xs font-semibold hover:bg-orange-100 transition cursor-pointer">
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-orange-50 border border-orange-200 text-brand-dark rounded-xl text-xs font-semibold hover:bg-orange-100 transition cursor-pointer">
               <Layers size={12} /> {showExisting ? 'Hide' : `View Groups (${existingGroups.length})`}
             </button>
           </div>
@@ -299,7 +299,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
       <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
         {[['csv', FileSpreadsheet, 'Upload CSV File (Batch)'], ['manual', Plus, 'Single Group Creation']].map(([m, Icon, label]) => (
           <button key={m} type="button" onClick={() => setMode(m)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${mode === m ? 'bg-[#fff0eb] text-[#df6d50] border border-orange-200' : 'text-slate-600 hover:bg-slate-100'}`}>
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${mode === m ? 'bg-brand-light text-brand-dark border border-orange-200' : 'text-slate-600 hover:bg-slate-100'}`}>
             <Icon size={15} /><span>{label}</span>
           </button>
         ))}
@@ -315,14 +315,14 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
             </div>
             <button type="button" onClick={handleDownloadSampleCsv}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer self-start sm:self-auto shrink-0 shadow-xs">
-              <Download size={13} className="text-[#ff7a59]" /> Download Sample CSV
+              <Download size={13} className="text-brand" /> Download Sample CSV
             </button>
           </div>
           <div onClick={() => fileRef.current?.click()}
-            className="border-2 border-dashed border-slate-200 hover:border-[#ff7a59]/60 hover:bg-orange-50/20 rounded-2xl p-8 flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer transition group">
+            className="border-2 border-dashed border-slate-200 hover:border-brand/60 hover:bg-orange-50/20 rounded-2xl p-8 flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer transition group">
             <input ref={fileRef} type="file" accept=".csv,.xlsx" onChange={handleFileUpload} className="hidden" />
-            <div className="w-12 h-12 rounded-full bg-slate-50 group-hover:bg-orange-100 flex items-center justify-center text-slate-400 group-hover:text-[#ff7a59] transition">
-              {parsing ? <RefreshCw size={22} className="animate-spin text-[#ff7a59]" /> : <Upload size={22} />}
+            <div className="w-12 h-12 rounded-full bg-slate-50 group-hover:bg-orange-100 flex items-center justify-center text-slate-400 group-hover:text-brand transition">
+              {parsing ? <RefreshCw size={22} className="animate-spin text-brand" /> : <Upload size={22} />}
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-700">{fileData ? fileData.filename : 'Click or drag & drop CSV / XLSX to upload'}</p>
@@ -332,7 +332,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
           {fileData && (
             <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/50 flex flex-col gap-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5"><Table size={14} className="text-[#ff7a59]" /> Detected Columns &amp; Group Extraction</span>
+                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5"><Table size={14} className="text-brand" /> Detected Columns &amp; Group Extraction</span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-semibold border border-emerald-200"><Filter size={11} /> {uniqueGroups.length} Unique Groups from {fileData.totalRows} Rows</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -344,7 +344,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
                   <label key={key} className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                     <span>{title} {required && <span className="text-rose-500">*</span>}</span>
                     <select value={columnMap[key]} onChange={e => setColumnMap(p => ({ ...p, [key]: e.target.value }))}
-                      className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30">
+                      className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand/30">
                       <option value="">-- Choose column {key === 'name' ? '(Auto-generate from Label)' : ''} --</option>
                       {fileData.headers.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
@@ -365,7 +365,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
                         <tr key={i} className="hover:bg-slate-50/50">
                           <td className="p-2.5 text-slate-400 font-mono text-[10px]">{i+1}</td>
                           <td className="p-2.5 font-semibold text-slate-800">{g.label}</td>
-                          <td className="p-2.5 font-mono text-[11px] text-[#df6d50]">{g.name}</td>
+                          <td className="p-2.5 font-mono text-[11px] text-brand-dark">{g.name}</td>
                           <td className="p-2.5 text-slate-500 font-mono text-[11px]">{g.displayOrder}</td>
                         </tr>
                       ))}
@@ -378,7 +378,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
                 <button type="button" onClick={() => setFileData(null)} disabled={creatingBatch}
                   className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">Clear File</button>
                 <button type="button" onClick={handleCreateBatch} disabled={creatingBatch || !uniqueGroups.length}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff7a59] hover:bg-[#e56b4c] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50">
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50">
                   {creatingBatch ? <><RefreshCw size={13} className="animate-spin" /> Creating {uniqueGroups.length} Groups...</> : <><FolderPlus size={14} /> Create {uniqueGroups.length} Unique Groups in {selectedObjLabel}</>}
                 </button>
               </div>
@@ -397,30 +397,30 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Group Label <span className="text-rose-500">*</span></label>
               <input type="text" placeholder="e.g. Customer Overview" value={manualForm.label}
                 onChange={e => handleManualLabelChange(e.target.value)} required
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30" />
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30" />
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-slate-700">Internal Name (name) <span className="text-rose-500">*</span></label>
                 <label className="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
-                  <input type="checkbox" checked={manualForm.autoName} onChange={e => setManualForm(p => ({ ...p, autoName: e.target.checked }))} className="rounded text-[#ff7a59]" />
+                  <input type="checkbox" checked={manualForm.autoName} onChange={e => setManualForm(p => ({ ...p, autoName: e.target.checked }))} className="rounded text-brand" />
                   Auto-generate from label
                 </label>
               </div>
               <input type="text" placeholder="e.g. customer_overview" value={manualForm.name}
                 onChange={e => setManualForm(p => ({ ...p, name: slugify(e.target.value), autoName: false }))} required
-                className="w-full font-mono text-xs border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30" />
+                className="w-full font-mono text-xs border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30" />
               <span className="text-[10px] text-slate-400 mt-1 block">Must be unique, lowercase, alphanumeric and underscores only.</span>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Display Order (optional)</label>
               <input type="number" placeholder="-1" value={manualForm.displayOrder}
                 onChange={e => setManualForm(p => ({ ...p, displayOrder: Number(e.target.value) }))}
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30" />
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30" />
             </div>
             <div className="pt-2 flex justify-end">
               <button type="submit" disabled={creatingSingle || !manualForm.name || !manualForm.label}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff7a59] hover:bg-[#e56b4c] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50">
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50">
                 {creatingSingle ? <RefreshCw size={13} className="animate-spin" /> : <Plus size={14} />} Create Group
               </button>
             </div>
@@ -471,7 +471,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
               <span className="text-xs text-slate-700 font-medium">Groups are ready. Now create properties inside these groups.</span>
             </div>
             <button type="button" onClick={() => onSwitchTab('properties')}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#df6d50] hover:underline cursor-pointer">
+              className="inline-flex items-center gap-1 text-xs font-bold text-brand-dark hover:underline cursor-pointer">
               Continue to Property Creation <ArrowRight size={13} />
             </button>
           </div>
@@ -772,7 +772,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
     <div className="flex flex-col gap-6">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <span className="w-8 h-8 rounded-lg bg-orange-100 text-[#ff7a59] flex items-center justify-center">
+        <span className="w-8 h-8 rounded-lg bg-orange-100 text-brand flex items-center justify-center">
           <Settings2 size={18} />
         </span>
         <div>
@@ -795,7 +795,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
             <div className="relative">
               <select value={selectedObject} onChange={e => setSelectedObject(e.target.value)}
                 disabled={loadingObjects || creatingBatch || creatingSingle}
-                className="w-full appearance-none bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 focus:border-[#ff7a59] transition cursor-pointer disabled:opacity-50 pr-10">
+                className="w-full appearance-none bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition cursor-pointer disabled:opacity-50 pr-10">
                 {objects.map(obj => <option key={obj.objectTypeId} value={obj.objectTypeId}>{obj.label} ({obj.objectTypeId})</option>)}
               </select>
               <ChevronDown size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
@@ -817,7 +817,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
       <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
         {[['csv', FileSpreadsheet, 'Upload CSV File (Batch Properties)'], ['manual', Plus, 'Single Property Creation']].map(([m, Icon, label]) => (
           <button key={m} type="button" onClick={() => setMode(m)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${mode === m ? 'bg-[#fff0eb] text-[#df6d50] border border-orange-200' : 'text-slate-600 hover:bg-slate-100'}`}>
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${mode === m ? 'bg-brand-light text-brand-dark border border-orange-200' : 'text-slate-600 hover:bg-slate-100'}`}>
             <Icon size={15} /><span>{label}</span>
           </button>
         ))}
@@ -833,14 +833,14 @@ function PropertiesTab({ onShowToast, sharedState }) {
             </div>
             <button type="button" onClick={handleDownloadSampleCsv}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer self-start sm:self-auto shrink-0 shadow-xs">
-              <Download size={13} className="text-[#ff7a59]" /> Download Sample Properties CSV
+              <Download size={13} className="text-brand" /> Download Sample Properties CSV
             </button>
           </div>
           <div onClick={() => fileRef.current?.click()}
-            className="border-2 border-dashed border-slate-200 hover:border-[#ff7a59]/60 hover:bg-orange-50/20 rounded-2xl p-8 flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer transition group">
+            className="border-2 border-dashed border-slate-200 hover:border-brand/60 hover:bg-orange-50/20 rounded-2xl p-8 flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer transition group">
             <input ref={fileRef} type="file" accept=".csv,.xlsx" onChange={handleFileUpload} className="hidden" />
-            <div className="w-12 h-12 rounded-full bg-slate-50 group-hover:bg-orange-100 flex items-center justify-center text-slate-400 group-hover:text-[#ff7a59] transition">
-              {parsing ? <RefreshCw size={22} className="animate-spin text-[#ff7a59]" /> : <Upload size={22} />}
+            <div className="w-12 h-12 rounded-full bg-slate-50 group-hover:bg-orange-100 flex items-center justify-center text-slate-400 group-hover:text-brand transition">
+              {parsing ? <RefreshCw size={22} className="animate-spin text-brand" /> : <Upload size={22} />}
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-700">{fileData ? fileData.filename : 'Click or drag & drop properties CSV / XLSX to upload'}</p>
@@ -851,9 +851,9 @@ function PropertiesTab({ onShowToast, sharedState }) {
           {fileData && (
             <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/50 flex flex-col gap-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5"><Table size={14} className="text-[#ff7a59]" /> Detected Column Mappings</span>
+                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5"><Table size={14} className="text-brand" /> Detected Column Mappings</span>
                 <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer p-1.5 bg-orange-50 border border-orange-200 rounded-xl">
-                  <input type="checkbox" checked={autoCreateGroups} onChange={e => setAutoCreateGroups(e.target.checked)} className="rounded text-[#ff7a59] focus:ring-[#ff7a59]" />
+                  <input type="checkbox" checked={autoCreateGroups} onChange={e => setAutoCreateGroups(e.target.checked)} className="rounded text-brand focus:ring-brand" />
                   <span>Create group first if it doesn't exist</span>
                 </label>
               </div>
@@ -867,7 +867,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
                       <label key={String(isFixed)} className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
                         <input type="radio" name="groupMode" checked={Boolean(fixedGroup) === isFixed}
                           onChange={() => setFixedGroup(isFixed ? (groups[0]?.name || 'custom_properties') : '')}
-                          className="text-[#ff7a59] focus:ring-[#ff7a59]" />
+                          className="text-brand focus:ring-brand" />
                         <span>{isFixed ? 'Assign all to a single group' : 'From CSV column (row by row)'}</span>
                       </label>
                     ))}
@@ -877,12 +877,12 @@ function PropertiesTab({ onShowToast, sharedState }) {
                   <label className="block text-[11px] font-semibold text-slate-500 mb-1">{fixedGroup ? 'Choose Single Group:' : <>CSV Group Column <span className="text-rose-500">*</span></>}</label>
                   {fixedGroup ? (
                     <select value={fixedGroup} onChange={e => setFixedGroup(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-[#ff7a59]/30">
+                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-brand/30">
                       {groups.map(g => <option key={g.name} value={g.name}>{g.label} ({g.name})</option>)}
                     </select>
                   ) : (
                     <select value={columnMap.groupName} onChange={e => setColumnMap(p => ({ ...p, groupName: e.target.value }))}
-                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-[#ff7a59]/30">
+                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-brand/30">
                       <option value="">-- Choose column --</option>
                       {fileData.headers.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
@@ -902,7 +902,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
                     <span>{title} {required && <span className="text-rose-500">*</span>}</span>
                     <select value={columnMap[key]}
                       onChange={e => setColumnMap(p => key === 'fieldType' ? { ...p, fieldType: e.target.value, type: e.target.value } : { ...p, [key]: e.target.value, ...(key === 'label' && p.name === p.label ? { name: e.target.value } : {}) })}
-                      className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#ff7a59]/30">
+                      className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-brand/30">
                       <option value="">-- Choose column {key === 'name' ? '(Auto-generate)' : key === 'options' ? '(optional)' : ''} --</option>
                       {fileData.headers.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
@@ -958,12 +958,12 @@ function PropertiesTab({ onShowToast, sharedState }) {
                       placeholder="Search properties..."
                       value={previewSearch}
                       onChange={e => setPreviewSearch(e.target.value)}
-                      className="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white w-40 sm:w-48 focus:outline-none focus:ring-1 focus:ring-[#ff7a59]"
+                      className="px-2.5 py-1 text-xs border border-slate-200 rounded-lg bg-white w-40 sm:w-48 focus:outline-none focus:ring-1 focus:ring-brand"
                     />
                   </div>
                 </div>
 
-                <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white text-xs max-h-[440px] overflow-y-auto">
+                <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white text-xs max-h-110 overflow-y-auto">
                   <table className="w-full text-left border-collapse">
                     <thead className="sticky top-0 bg-slate-100/90 backdrop-blur-xs border-b border-slate-200 text-slate-600 font-semibold text-[11px] z-10">
                       <tr>
@@ -971,7 +971,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
                         <th className="p-2.5">HubSpot Group</th>
                         <th className="p-2.5">Field Name (Label)</th>
                         <th className="p-2.5">Internal Name</th>
-                        <th className="p-2.5 min-w-[220px]">Field Type (Changeable)</th>
+                        <th className="p-2.5 min-w-55">Field Type (Changeable)</th>
                         <th className="p-2.5">Portal Status</th>
                       </tr>
                     </thead>
@@ -985,14 +985,14 @@ function PropertiesTab({ onShowToast, sharedState }) {
                           <td className="p-2.5 font-medium text-slate-800">
                             {r.rawLabel || <span className="text-slate-300 italic">empty</span>}
                           </td>
-                          <td className="p-2.5 font-mono text-[11px] text-[#df6d50]">
+                          <td className="p-2.5 font-mono text-[11px] text-brand-dark">
                             {r.pName || <span className="text-slate-300 italic">empty</span>}
                           </td>
                           <td className="p-2.5">
                             <select
                               value={r.resolvedKey}
                               onChange={e => handleRowTypeChange(r.idx, e.target.value)}
-                              className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 transition cursor-pointer"
+                              className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30 transition cursor-pointer"
                             >
                               {FIELD_TYPE_SELECT_OPTIONS.map(opt => (
                                 <option key={opt.key} value={opt.key}>
@@ -1044,7 +1044,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
                   type="button"
                   onClick={handleCreateBatch}
                   disabled={creatingBatch || !columnMap.label || (!columnMap.groupName && !fixedGroup)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff7a59] hover:bg-[#e56b4c] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {creatingBatch ? (
                     <>
@@ -1073,7 +1073,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Property Group (groupName) <span className="text-rose-500">*</span></label>
               <select value={manualForm.groupName} onChange={e => setManualForm(p => ({ ...p, groupName: e.target.value }))}
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30">
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30">
                 {groups.map(g => <option key={g.name} value={g.name}>{g.label} ({g.name})</option>)}
                 <option value="__new__">+ Create a new group...</option>
               </select>
@@ -1082,7 +1082,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
                   <span className="text-[11px] font-semibold text-slate-700">New Group Details</span>
                   <input type="text" placeholder="New Group Label, e.g. Contract Details" value={manualForm.customGroupName}
                     onChange={e => setManualForm(p => ({ ...p, customGroupName: e.target.value }))}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:ring-2 focus:ring-[#ff7a59]/30" required />
+                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:ring-2 focus:ring-brand/30" required />
                   <span className="text-[10px] text-slate-400">Internal name: <code className="font-mono text-slate-600">{slugify(manualForm.customGroupName) || '...'}</code></span>
                 </div>
               )}
@@ -1090,32 +1090,32 @@ function PropertiesTab({ onShowToast, sharedState }) {
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Property Label <span className="text-rose-500">*</span></label>
               <input type="text" placeholder="e.g. Favorite Food" value={manualForm.label} onChange={e => handleManualLabelChange(e.target.value)} required
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30" />
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30" />
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-semibold text-slate-700">Internal Name (name) <span className="text-rose-500">*</span></label>
                 <label className="flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
-                  <input type="checkbox" checked={manualForm.autoName} onChange={e => setManualForm(p => ({ ...p, autoName: e.target.checked }))} className="rounded text-[#ff7a59]" />
+                  <input type="checkbox" checked={manualForm.autoName} onChange={e => setManualForm(p => ({ ...p, autoName: e.target.checked }))} className="rounded text-brand" />
                   Auto-generate from label
                 </label>
               </div>
               <input type="text" placeholder="e.g. favorite_food" value={manualForm.name}
                 onChange={e => setManualForm(p => ({ ...p, name: slugify(e.target.value), autoName: false }))} required
-                className="w-full font-mono text-xs border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30" />
+                className="w-full font-mono text-xs border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Type <span className="text-rose-500">*</span></label>
                 <select value={manualForm.type} onChange={e => handleTypeChange(e.target.value)}
-                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30">
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30">
                   {PROPERTY_TYPES.map(t => <option key={t.type} value={t.type}>{t.label}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Field Type <span className="text-rose-500">*</span></label>
                 <select value={manualForm.fieldType} onChange={e => setManualForm(p => ({ ...p, fieldType: e.target.value }))}
-                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30">
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30">
                   {currentTypeConfig.fieldTypes.map(ft => <option key={ft} value={ft}>{ft}</option>)}
                 </select>
               </div>
@@ -1124,7 +1124,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Description (optional)</label>
               <input type="text" placeholder="Short description of this property" value={manualForm.description}
                 onChange={e => setManualForm(p => ({ ...p, description: e.target.value }))}
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30" />
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30" />
             </div>
             {(manualForm.type === 'enumeration') && (
               <div className="flex flex-col gap-3">
@@ -1138,7 +1138,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
                       const opts = Array.isArray(manualForm.optionRows) ? manualForm.optionRows : [];
                       setManualForm(p => ({ ...p, optionRows: [...opts, { label: '', value: '', displayOrder: opts.length + 1, hidden: false }] }));
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#df6d50] border border-orange-200 bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-dark border border-orange-200 bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-lg transition cursor-pointer">
                     <Plus size={11} /> Add Option
                   </button>
                 </div>
@@ -1156,7 +1156,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
                           rows[i] = { ...rows[i], label: lbl, value: rows[i].valueEdited ? rows[i].value : lbl.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') };
                           setManualForm(p => ({ ...p, optionRows: rows }));
                         }}
-                        className="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                        className="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
                       />
                       <input
                         type="text"
@@ -1167,7 +1167,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
                           rows[i] = { ...rows[i], value: e.target.value, valueEdited: true };
                           setManualForm(p => ({ ...p, optionRows: rows }));
                         }}
-                        className="w-36 font-mono border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                        className="w-36 font-mono border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30"
                       />
                       <button type="button"
                         onClick={() => {
@@ -1195,7 +1195,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
             )}
             <div className="pt-2 flex justify-end">
               <button type="submit" disabled={creatingSingle || !manualForm.name || !manualForm.label}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff7a59] hover:bg-[#e56b4c] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50">
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50">
                 {creatingSingle ? <RefreshCw size={13} className="animate-spin" /> : <Sparkles size={14} />} Create Property
               </button>
             </div>

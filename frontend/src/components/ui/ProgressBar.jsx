@@ -6,7 +6,7 @@ export function ProgressBar({ value = 0, className = '' }) {
   return (
     <div className={`w-full bg-slate-100 rounded-full h-2 overflow-hidden ${className}`}>
       <div
-        className="h-full bg-[#ff7a59] rounded-full transition-all duration-300"
+        className="h-full bg-brand rounded-full transition-all duration-300"
         style={{ width: `${pct}%` }}
       />
     </div>

@@ -107,7 +107,7 @@ function StageRail({ phase }) {
           <React.Fragment key={s.id}>
             <span className={`flex items-center gap-1.5 text-[11.5px] font-medium px-3 py-1.5 rounded-full
               ${st === 'done' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : st === 'active' ? 'bg-orange-50 text-[#df6d50] border border-[#ff7a59]/30 animate-pulse'
+                : st === 'active' ? 'bg-orange-50 text-brand-dark border border-brand/30 animate-pulse'
                 : 'bg-slate-100 text-slate-400'}`}>
               {st === 'done' ? '✓' : st === 'active' ? '◉' : '○'}
               {s.label}
@@ -126,7 +126,7 @@ function StageRail({ phase }) {
 function StatCard({ label, value, sub, icon: Icon, color = 'slate' }) {
   const colors = {
     slate: 'bg-slate-50 border-slate-100 text-slate-700',
-    orange: 'bg-orange-50 border-orange-100 text-[#df6d50]',
+    orange: 'bg-orange-50 border-orange-100 text-brand-dark',
     emerald: 'bg-emerald-50 border-emerald-100 text-emerald-700',
     blue: 'bg-blue-50 border-blue-100 text-blue-700',
     red: 'bg-red-50 border-red-100 text-red-700',
@@ -212,7 +212,7 @@ function MappingRow({ item, properties, onChange, disabled }) {
                   value={item.kind ?? 'contact'}
                   onChange={(e) => handleItemChange('kind', e.target.value)}
                   disabled={disabled}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-[12.5px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50"
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-[12.5px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
                 >
                   <option value="contact">Contact</option>
                   <option value="file">File</option>
@@ -226,7 +226,7 @@ function MappingRow({ item, properties, onChange, disabled }) {
                   value={item.type ?? ''}
                   onChange={(e) => handleItemChange('type', e.target.value)}
                   disabled={disabled}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-[12.5px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50"
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-[12.5px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
                 >
                   <option value="">Auto detect</option>
                   <option value="string">String</option>
@@ -246,7 +246,7 @@ function MappingRow({ item, properties, onChange, disabled }) {
                     value={item.multiFileStrategy ?? 'same_property'}
                     onChange={(e) => handleItemChange('multiFileStrategy', e.target.value)}
                     disabled={disabled}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-[12.5px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50"
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-[12.5px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
                   >
                     {NUMBERED_FALLBACKS.map(o => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -262,7 +262,7 @@ function MappingRow({ item, properties, onChange, disabled }) {
                   checked={!!item.createIfMissing}
                   onChange={(e) => handleItemChange('createIfMissing', e.target.checked)}
                   disabled={disabled}
-                  className="w-4 h-4 accent-[#ff7a59]"
+                  className="w-4 h-4 accent-brand"
                 />
                 Create if missing
               </label>
@@ -285,7 +285,7 @@ function MappingRow({ item, properties, onChange, disabled }) {
                   disabled={disabled}
                   rows={2}
                   placeholder="{}"
-                  className="mt-1.5 w-full px-3 py-2 rounded-lg border border-slate-200 text-[12px] font-mono focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50 resize-none"
+                  className="mt-1.5 w-full px-3 py-2 rounded-lg border border-slate-200 text-[12px] font-mono focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50 resize-none"
                 />
               </div>
             )}
@@ -768,10 +768,10 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                   onClick={() => fileRef.current?.click()}
                   className={`flex flex-col items-center gap-3 p-6 border-2 border-dashed rounded-xl cursor-pointer transition
                     ${isDragOver
-                      ? 'border-[#ff7a59] bg-orange-50'
-                      : 'border-slate-200 hover:border-[#ff7a59]/40 hover:bg-orange-50/30'}`}
+                      ? 'border-brand bg-orange-50'
+                      : 'border-slate-200 hover:border-brand/40 hover:bg-orange-50/30'}`}
                 >
-                  <Upload className={`w-8 h-8 ${isDragOver ? 'text-[#ff7a59]' : 'text-slate-300'}`} />
+                  <Upload className={`w-8 h-8 ${isDragOver ? 'text-brand' : 'text-slate-300'}`} />
                   <span className="font-semibold text-slate-700 text-[13px]">
                     {isDragOver ? 'Drop to upload' : 'Drag & drop or click to select'}
                   </span>
@@ -843,7 +843,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                     value={contactMode}
                     onChange={e => setContactMode(e.target.value)}
                     disabled={busy}
-                    className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50"
+                    className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
                   >
                     {CONTACT_MODES.map(o => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -871,7 +871,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                     }}
                     placeholder="Leave blank for first sheet"
                     disabled={busy}
-                    className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50"
+                    className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
                   />
                   {workbookSummary?.availableSheets?.length > 0 && (
                     <datalist id="available-sheets-list">
@@ -892,7 +892,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                       onChange={e => setEmailColumn(e.target.value)}
                       placeholder="e.g. Email"
                       disabled={busy}
-                      className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50"
+                      className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
                     />
                   </label>
                   <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-slate-700">
@@ -903,7 +903,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                       onChange={e => setNameColumn(e.target.value)}
                       placeholder="e.g. Full Name"
                       disabled={busy}
-                      className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50"
+                      className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
                     />
                   </label>
                 </div>
@@ -915,7 +915,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                     value={numberedFallback}
                     onChange={e => setNumberedFallback(e.target.value)}
                     disabled={busy}
-                    className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50"
+                    className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
                   >
                     {NUMBERED_FALLBACKS.map(o => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -930,7 +930,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                     checked={noteSetFirst}
                     onChange={e => setNoteSetFirst(e.target.checked)}
                     disabled={busy}
-                    className="w-4 h-4 accent-[#ff7a59]"
+                    className="w-4 h-4 accent-brand"
                   />
                   Upload notes before files
                 </label>
@@ -987,7 +987,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
               type="button"
               onClick={() => action(saveMappings, 'Saving mappings…')}
               disabled={busy || !mappingDirty}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#ff7a59] text-white text-[13px] font-semibold hover:bg-[#e26746] transition disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand text-white text-[13px] font-semibold hover:bg-brand-hover transition disabled:opacity-50 cursor-pointer"
             >
               Save mappings
             </button>
@@ -1005,12 +1005,12 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                     onClick={() => setFilterTab(tab)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition cursor-pointer
                       ${filterTab === tab
-                        ? 'bg-[#ff7a59]/10 text-[#df6d50]'
+                        ? 'bg-brand/10 text-brand-dark'
                         : 'text-slate-500 hover:bg-slate-100'}`}
                   >
                     {tab.charAt(0).toUpperCase() + tab.slice(1)}
                     <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-semibold
-                      ${filterTab === tab ? 'bg-[#ff7a59]/20' : 'bg-slate-100 text-slate-400'}`}>
+                      ${filterTab === tab ? 'bg-brand/20' : 'bg-slate-100 text-slate-400'}`}>
                       {filterCounts[tab]}
                     </span>
                   </button>
@@ -1025,21 +1025,21 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder="Search columns…"
-                  className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-[12.5px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 w-48"
+                  className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-[12.5px] focus:outline-none focus:ring-2 focus:ring-brand/30 w-48"
                 />
               </div>
             </div>
 
             {/* Scrollable table container with fixed max-height and sticky header */}
-            <div className="overflow-x-auto max-h-[560px] overflow-y-auto border-t border-slate-100">
+            <div className="overflow-x-auto max-h-140 overflow-y-auto border-t border-slate-100">
               <table className="w-full table-fixed text-[12.5px]">
                 <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-2xs">
                   <tr>
-                    <th className="w-[28%] min-w-[180px] px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">Source column</th>
-                    <th className="w-[26%] min-w-[180px] px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">Sample values</th>
-                    <th className="w-[10%] min-w-[90px] px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">Status</th>
-                    <th className="w-[28%] min-w-[240px] px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">HubSpot property</th>
-                    <th className="w-[8%] min-w-[80px] px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50"></th>
+                    <th className="w-[28%] min-w-45 px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">Source column</th>
+                    <th className="w-[26%] min-w-45 px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">Sample values</th>
+                    <th className="w-[10%] min-w-22.5 px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">Status</th>
+                    <th className="w-[28%] min-w-60 px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">HubSpot property</th>
+                    <th className="w-[8%] min-w-20 px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -1129,7 +1129,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                 type="button"
                 onClick={handlePreflight}
                 disabled={busy || preflighting}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#ff7a59] text-white text-[13px] font-semibold hover:bg-[#e26746] transition disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand text-white text-[13px] font-semibold hover:bg-brand-hover transition disabled:opacity-50 cursor-pointer"
               >
                 {preflighting ? (
                   <><RefreshCw className="w-4 h-4 animate-spin" /> Running preflight…</>
@@ -1239,7 +1239,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                   <button
                     type="button"
                     onClick={() => goStep(3)}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#ff7a59] text-white text-[13px] font-semibold hover:bg-[#e26746] transition cursor-pointer"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-hover transition cursor-pointer"
                   >
                     Continue to migration →
                   </button>
@@ -1346,7 +1346,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                       key={opt.value}
                       className={`flex-1 flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition
                         ${runMode === opt.value
-                          ? 'border-[#ff7a59] bg-orange-50/60'
+                          ? 'border-brand bg-orange-50/60'
                           : 'border-slate-200 hover:border-slate-300'}`}
                     >
                       <input
@@ -1356,7 +1356,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                         checked={runMode === opt.value}
                         onChange={() => setRunMode(opt.value)}
                         disabled={busy || runState.running}
-                        className="mt-0.5 accent-[#ff7a59]"
+                        className="mt-0.5 accent-brand"
                       />
                       <div>
                         <div className="font-semibold text-[12.5px] text-slate-800">{opt.label}</div>
@@ -1395,7 +1395,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                   checked={retryFailed}
                   onChange={e => setRetryFailed(e.target.checked)}
                   disabled={busy || runState.running}
-                  className="w-4 h-4 accent-[#ff7a59]"
+                  className="w-4 h-4 accent-brand"
                 />
                 Retry previously failed records
               </label>
@@ -1406,7 +1406,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
                   type="button"
                   onClick={handleRun}
                   disabled={!canRun}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#ff7a59] text-white text-[13px] font-semibold hover:bg-[#e26746] transition disabled:opacity-50 cursor-pointer"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-hover transition disabled:opacity-50 cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   {runMode === 'real' ? 'Run migration' : 'Run dry run'}
@@ -1562,7 +1562,7 @@ export function MondayMigration({ onShowToast, initialStep = 0, onStepChange }) 
               goStep(Math.min(3, step + 1));
             }}
             disabled={busy || (!workbookSummary && step === 0)}
-            className="px-4 py-2 rounded-xl bg-[#ff7a59] text-white text-[13px] font-semibold hover:bg-[#e26746] transition disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-hover transition disabled:opacity-50 cursor-pointer"
           >
             {step === 0 ? 'Map columns →' : step === 1 ? 'Review & validate →' : 'Run & monitor →'}
           </button>

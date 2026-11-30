@@ -103,7 +103,7 @@ export function PropertyPicker({
         aria-haspopup="listbox"
         aria-expanded={open}
         className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-[13px] text-left transition
-          ${disabled ? 'opacity-50 cursor-not-allowed bg-slate-50 border-slate-200' : 'cursor-pointer bg-white border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30'}
+          ${disabled ? 'opacity-50 cursor-not-allowed bg-slate-50 border-slate-200' : 'cursor-pointer bg-white border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/30'}
           ${value ? 'text-slate-800' : 'text-slate-400'}
         `}
       >
@@ -144,7 +144,7 @@ export function PropertyPicker({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search properties (name or label)…"
-              className="w-full px-3 py-1.5 text-[12.5px] rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+              className="w-full px-3 py-1.5 text-[12.5px] rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30"
               autoComplete="off"
             />
           </div>
@@ -174,7 +174,7 @@ export function PropertyPicker({
                   className={`w-full flex flex-col px-3 py-2 text-left hover:bg-slate-50 transition ${sel ? 'bg-orange-50' : ''}`}
                 >
                   <span className="flex items-center gap-2">
-                    <span className={`font-medium text-[12.5px] ${sel ? 'text-[#df6d50]' : 'text-slate-800'}`}>{p.label || p.name}</span>
+                    <span className={`font-medium text-[12.5px] ${sel ? 'text-brand-dark' : 'text-slate-800'}`}>{p.label || p.name}</span>
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono">{p.fieldType === 'file' ? 'FILE' : p.type}</span>
                   </span>
                   <span className="text-[11px] text-slate-400 font-mono">{p.name}</span>

@@ -29,7 +29,7 @@ export function Sidebar({ activeModule, onSelectModule, mondayStep, onSelectMond
   };
 
   return (
-    <aside className="w-[240px] shrink-0 bg-white border-r border-slate-200 py-4 px-3 flex flex-col h-full overflow-y-auto">
+    <aside className="w-60 shrink-0 bg-white border-r border-slate-200 py-4 px-3 flex flex-col h-full overflow-y-auto">
       <div className="text-[10px] font-bold tracking-widest text-slate-400 px-3 mb-2 select-none">
         WORKSPACE
       </div>
@@ -38,7 +38,7 @@ export function Sidebar({ activeModule, onSelectModule, mondayStep, onSelectMond
         onClick={() => onSelectModule('dashboard')}
         className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-semibold transition cursor-pointer border-0 text-left ${
           activeModule === 'dashboard'
-            ? 'bg-[#fff0eb] text-[#df6d50]'
+            ? 'bg-brand-light text-brand-dark'
             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 bg-transparent'
         }`}
       >
@@ -51,7 +51,7 @@ export function Sidebar({ activeModule, onSelectModule, mondayStep, onSelectMond
         onClick={() => onSelectModule('history')}
         className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-semibold transition cursor-pointer border-0 text-left mt-1 ${
           activeModule === 'history'
-            ? 'bg-[#fff0eb] text-[#df6d50]'
+            ? 'bg-brand-light text-brand-dark'
             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 bg-transparent'
         }`}
       >
@@ -91,7 +91,7 @@ export function Sidebar({ activeModule, onSelectModule, mondayStep, onSelectMond
               onClick={() => onSelectModule('data-migrate')}
               className={`px-3 py-2 rounded-md text-left text-xs transition border-0 cursor-pointer ${
                 activeModule === 'data-migrate'
-                  ? 'bg-[#fff0eb] text-[#df6d50] font-semibold'
+                  ? 'bg-brand-light text-brand-dark font-semibold'
                   : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium bg-transparent'
               }`}
             >
@@ -102,7 +102,7 @@ export function Sidebar({ activeModule, onSelectModule, mondayStep, onSelectMond
               onClick={() => onSelectModule('data-migrate-association')}
               className={`px-3 py-2 rounded-md text-left text-xs transition border-0 cursor-pointer ${
                 activeModule === 'data-migrate-association'
-                  ? 'bg-[#fff0eb] text-[#df6d50] font-semibold'
+                  ? 'bg-brand-light text-brand-dark font-semibold'
                   : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium bg-transparent'
               }`}
             >
@@ -114,7 +114,7 @@ export function Sidebar({ activeModule, onSelectModule, mondayStep, onSelectMond
               onClick={() => onSelectModule('property-creation')}
               className={`px-3 py-2 rounded-md text-left text-xs transition border-0 cursor-pointer ${
                 activeModule === 'property-creation' || activeModule === 'schema-manager' || activeModule === 'object-group-creation'
-                  ? 'bg-[#fff0eb] text-[#df6d50] font-semibold'
+                  ? 'bg-brand-light text-brand-dark font-semibold'
                   : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium bg-transparent'
               }`}
             >
@@ -163,14 +163,14 @@ export function Sidebar({ activeModule, onSelectModule, mondayStep, onSelectMond
                   onClick={() => handleMondayClick(step.idx)}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition border-0 cursor-pointer ${
                     isActive
-                      ? 'bg-[#fff0eb] text-[#df6d50] font-semibold'
+                      ? 'bg-brand-light text-brand-dark font-semibold'
                       : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-medium bg-transparent'
                   }`}
                 >
                   <span
                     className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 border ${
                       isActive
-                        ? 'bg-[#ff7a59] border-[#ff7a59] text-white'
+                        ? 'bg-brand border-brand text-white'
                         : 'border-slate-300 bg-white text-slate-500'
                     }`}
                   >

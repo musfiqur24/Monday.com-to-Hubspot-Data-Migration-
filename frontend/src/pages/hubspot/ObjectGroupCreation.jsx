@@ -249,7 +249,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-orange-100 text-[#ff7a59] flex items-center justify-center font-bold">
+            <span className="w-8 h-8 rounded-lg bg-orange-100 text-brand flex items-center justify-center font-bold">
               <FolderPlus size={18} />
             </span>
             <h1 className="text-xl font-bold text-slate-800 tracking-tight">Object Group Creation</h1>
@@ -263,7 +263,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
         <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 self-start sm:self-auto">
           <button
             type="button"
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#df6d50] shadow-xs cursor-default"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-dark shadow-xs cursor-default"
           >
             Object Group Creation
           </button>
@@ -300,7 +300,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
                 value={selectedObject}
                 onChange={(e) => setSelectedObject(e.target.value)}
                 disabled={loadingObjects || creatingBatch || creatingSingle}
-                className="w-full appearance-none bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 focus:border-[#ff7a59] transition cursor-pointer disabled:opacity-50 pr-10"
+                className="w-full appearance-none bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition cursor-pointer disabled:opacity-50 pr-10"
               >
                 {objects.map((obj) => (
                   <option key={obj.objectTypeId} value={obj.objectTypeId}>
@@ -326,7 +326,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
             <button
               type="button"
               onClick={() => setShowExisting(!showExisting)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 bg-orange-50 border border-orange-200 text-[#df6d50] rounded-xl text-xs font-semibold hover:bg-orange-100 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-orange-50 border border-orange-200 text-brand-dark rounded-xl text-xs font-semibold hover:bg-orange-100 transition cursor-pointer"
             >
               <Layers size={12} />
               {showExisting ? 'Hide Existing' : `View Groups (${existingGroups.length})`}
@@ -378,7 +378,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
           onClick={() => setMode('csv')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
             mode === 'csv'
-              ? 'bg-[#fff0eb] text-[#df6d50] border border-orange-200'
+              ? 'bg-brand-light text-brand-dark border border-orange-200'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
@@ -390,7 +390,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
           onClick={() => setMode('manual')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
             mode === 'manual'
-              ? 'bg-[#fff0eb] text-[#df6d50] border border-orange-200'
+              ? 'bg-brand-light text-brand-dark border border-orange-200'
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
@@ -414,7 +414,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
               onClick={handleDownloadSampleCsv}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer self-start sm:self-auto shrink-0 shadow-xs"
             >
-              <Download size={13} className="text-[#ff7a59]" />
+              <Download size={13} className="text-brand" />
               Download Sample CSV
             </button>
           </div>
@@ -422,7 +422,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
           {/* Upload Area */}
           <div
             onClick={() => fileRef.current?.click()}
-            className="border-2 border-dashed border-slate-200 hover:border-[#ff7a59]/60 hover:bg-orange-50/20 rounded-2xl p-8 flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer transition group"
+            className="border-2 border-dashed border-slate-200 hover:border-brand/60 hover:bg-orange-50/20 rounded-2xl p-8 flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer transition group"
           >
             <input
               ref={fileRef}
@@ -431,8 +431,8 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
               onChange={handleFileUpload}
               className="hidden"
             />
-            <div className="w-12 h-12 rounded-full bg-slate-50 group-hover:bg-orange-100 flex items-center justify-center text-slate-400 group-hover:text-[#ff7a59] transition">
-              {parsing ? <RefreshCw size={22} className="animate-spin text-[#ff7a59]" /> : <Upload size={22} />}
+            <div className="w-12 h-12 rounded-full bg-slate-50 group-hover:bg-orange-100 flex items-center justify-center text-slate-400 group-hover:text-brand transition">
+              {parsing ? <RefreshCw size={22} className="animate-spin text-brand" /> : <Upload size={22} />}
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-700">
@@ -451,7 +451,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
             <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/50 flex flex-col gap-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <Table size={14} className="text-[#ff7a59]" /> Detected Columns &amp; Group Extraction
+                  <Table size={14} className="text-brand" /> Detected Columns &amp; Group Extraction
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-semibold border border-emerald-200">
                   <Filter size={11} /> {uniqueGroups.length} Unique Groups from {fileData.totalRows} Rows
@@ -471,7 +471,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
                         name: prev.name === prev.label ? e.target.value : prev.name
                       }));
                     }}
-                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand/30"
                   >
                     <option value="">-- Choose column --</option>
                     {fileData.headers.map((h) => (
@@ -487,7 +487,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
                   <select
                     value={columnMap.name}
                     onChange={(e) => setColumnMap((prev) => ({ ...prev, name: e.target.value }))}
-                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand/30"
                   >
                     <option value="">-- Auto-generate from Label --</option>
                     {fileData.headers.map((h) => (
@@ -503,7 +503,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
                   <select
                     value={columnMap.displayOrder}
                     onChange={(e) => setColumnMap((prev) => ({ ...prev, displayOrder: e.target.value }))}
-                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                    className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand/30"
                   >
                     <option value="">-- Default (-1) --</option>
                     {fileData.headers.map((h) => (
@@ -536,7 +536,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
                           <td className="p-2.5 font-semibold text-slate-800">
                             {g.label}
                           </td>
-                          <td className="p-2.5 font-mono text-[11px] text-[#df6d50]">
+                          <td className="p-2.5 font-mono text-[11px] text-brand-dark">
                             {g.name}
                           </td>
                           <td className="p-2.5 text-slate-500 font-mono text-[11px]">
@@ -568,7 +568,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
                   type="button"
                   onClick={handleCreateBatch}
                   disabled={creatingBatch || !uniqueGroups.length}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff7a59] hover:bg-[#e56b4c] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {creatingBatch ? (
                     <>
@@ -607,7 +607,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
                 value={manualForm.label}
                 onChange={(e) => handleManualLabelChange(e.target.value)}
                 required
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
               />
             </div>
 
@@ -621,7 +621,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
                     type="checkbox"
                     checked={manualForm.autoName}
                     onChange={(e) => setManualForm((p) => ({ ...p, autoName: e.target.checked }))}
-                    className="rounded text-[#ff7a59] focus:ring-[#ff7a59]"
+                    className="rounded text-brand focus:ring-brand"
                   />
                   Auto-generate from label
                 </label>
@@ -632,7 +632,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
                 value={manualForm.name}
                 onChange={(e) => setManualForm((p) => ({ ...p, name: slugify(e.target.value), autoName: false }))}
                 required
-                className="w-full font-mono text-xs border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                className="w-full font-mono text-xs border border-slate-200 rounded-xl px-3.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
                 Must be unique, lowercase, alphanumeric, and underscores only.
@@ -648,7 +648,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
                 placeholder="-1"
                 value={manualForm.displayOrder}
                 onChange={(e) => setManualForm((p) => ({ ...p, displayOrder: Number(e.target.value) }))}
-                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
                 Higher numbers appear lower on the record page. Default is -1.
@@ -659,7 +659,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
               <button
                 type="submit"
                 disabled={creatingSingle || !manualForm.name || !manualForm.label}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff7a59] hover:bg-[#e56b4c] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
               >
                 {creatingSingle ? <RefreshCw size={13} className="animate-spin" /> : <Plus size={14} />}
                 Create Group
@@ -744,7 +744,7 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
             <button
               type="button"
               onClick={() => onSwitchTab?.('property-creation')}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#df6d50] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-brand-dark hover:underline cursor-pointer"
             >
               Continue to Property Creation <ArrowRight size={13} />
             </button>

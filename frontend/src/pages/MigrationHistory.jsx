@@ -398,7 +398,7 @@ export function MigrationHistory({ onShowToast }) {
                 onClick={() => { setModuleFilter(tab.id); setCurrentPage(1); }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer border-0 ${
                   moduleFilter === tab.id
-                    ? 'bg-[#fff0eb] text-[#df6d50]'
+                    ? 'bg-brand-light text-brand-dark'
                     : 'text-slate-600 hover:bg-slate-50 bg-transparent'
                 }`}
               >
@@ -415,7 +415,7 @@ export function MigrationHistory({ onShowToast }) {
                 value={search}
                 onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
                 placeholder="Search…"
-                className="w-48 pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 bg-white"
+                className="w-48 pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30 bg-white"
               />
             </div>
 
@@ -455,7 +455,7 @@ export function MigrationHistory({ onShowToast }) {
               <button
                 type="button"
                 onClick={handleSelectAllRecords}
-                className="ml-2 text-xs font-bold text-[#df6d50] hover:underline cursor-pointer bg-transparent border-0"
+                className="ml-2 text-xs font-bold text-brand-dark hover:underline cursor-pointer bg-transparent border-0"
               >
                 Select all {filteredRuns.length} records
               </button>
@@ -523,7 +523,7 @@ export function MigrationHistory({ onShowToast }) {
                   type="checkbox"
                   checked={isAllFilteredSelected}
                   onChange={handleToggleAllFiltered}
-                  className="w-3.5 h-3.5 accent-[#ff7a59] cursor-pointer"
+                  className="w-3.5 h-3.5 accent-brand cursor-pointer"
                   title={isAllFilteredSelected ? 'Deselect all records' : 'Select all records'}
                 />
               </th>
@@ -558,7 +558,7 @@ export function MigrationHistory({ onShowToast }) {
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => handleToggleOne(run.filename)}
-                        className="w-3.5 h-3.5 accent-[#ff7a59] cursor-pointer"
+                        className="w-3.5 h-3.5 accent-brand cursor-pointer"
                       />
                     </td>
 

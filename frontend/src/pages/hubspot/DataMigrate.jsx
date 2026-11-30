@@ -34,7 +34,7 @@ function ValidationTimeline({ stages }) {
     <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
       <div className="bg-slate-50 px-5 py-3 flex items-center justify-between border-b border-slate-200">
         <div className="flex items-center gap-2 text-[13px] font-semibold text-slate-700">
-          <span className={`w-2 h-2 rounded-full inline-block ${stages.get('summary')?.status === 'completed' ? 'bg-emerald-500' : stages.get('summary')?.status === 'error' ? 'bg-red-500' : 'bg-[#ff7a59] animate-pulse'}`} />
+          <span className={`w-2 h-2 rounded-full inline-block ${stages.get('summary')?.status === 'completed' ? 'bg-emerald-500' : stages.get('summary')?.status === 'error' ? 'bg-red-500' : 'bg-brand animate-pulse'}`} />
           {stages.get('summary')?.status === 'completed' ? 'Validation complete' : stages.get('summary')?.status === 'error' ? 'Validation error' : 'Validation in progress'}
         </div>
         <span className="text-[11px] text-slate-400 font-mono">{stages.get('_elapsed') ?? ''}</span>
@@ -47,12 +47,12 @@ function ValidationTimeline({ stages }) {
               ${st.status === 'active' ? 'bg-orange-50' : st.status === 'completed' ? 'bg-emerald-50/40' : st.status === 'error' ? 'bg-red-50' : ''}
             `}>
               <span className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold mt-0.5 transition
-                ${st.status === 'completed' ? 'bg-emerald-500 text-white' : st.status === 'error' ? 'bg-red-500 text-white' : st.status === 'active' ? 'bg-[#ff7a59] text-white animate-pulse' : 'bg-slate-200 text-slate-500'}
+                ${st.status === 'completed' ? 'bg-emerald-500 text-white' : st.status === 'error' ? 'bg-red-500 text-white' : st.status === 'active' ? 'bg-brand text-white animate-pulse' : 'bg-slate-200 text-slate-500'}
               `}>
                 {st.status === 'completed' ? '✓' : st.status === 'error' ? '✕' : idx + 1}
               </span>
               <div>
-                <div className={`text-[12.5px] font-semibold ${st.status === 'active' ? 'text-[#df6d50]' : st.status === 'completed' ? 'text-emerald-800' : st.status === 'error' ? 'text-red-800' : 'text-slate-500'}`}>{s.label}</div>
+                <div className={`text-[12.5px] font-semibold ${st.status === 'active' ? 'text-brand-dark' : st.status === 'completed' ? 'text-emerald-800' : st.status === 'error' ? 'text-red-800' : 'text-slate-500'}`}>{s.label}</div>
                 <div className="text-[11.5px] text-slate-400 mt-0.5">{st.detail ?? s.sub}</div>
               </div>
             </div>
@@ -89,7 +89,7 @@ function RunTimeline({ job }) {
         const st = getStatus(s.id);
         return (
           <span key={s.id} className={`flex items-center gap-1.5 text-[11.5px] font-medium px-3 py-1.5 rounded-full
-            ${st === 'done' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : st === 'active' ? 'bg-orange-50 text-[#df6d50] border border-[#ff7a59]/30 animate-pulse' : st === 'error' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-slate-100 text-slate-400'}
+            ${st === 'done' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : st === 'active' ? 'bg-orange-50 text-brand-dark border border-brand/30 animate-pulse' : st === 'error' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-slate-100 text-slate-400'}
           `}>
             {st === 'done' ? '✓' : st === 'error' ? '✕' : st === 'active' ? '◉' : '○'}
             {s.label}
@@ -428,7 +428,7 @@ export function DataMigrate({ onShowToast }) {
                   value={selectedObject?.objectTypeId ?? ''}
                   onChange={(e) => handleObjectChange(e.target.value)}
                   disabled={busy || !objects.length}
-                  className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50"
+                  className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
                 >
                   <option value="">Select an object from your portal</option>
                   {objects.map((o) => <option key={o.objectTypeId} value={o.objectTypeId}>{o.label}</option>)}
@@ -454,7 +454,7 @@ export function DataMigrate({ onShowToast }) {
               <Badge variant="neutral">CSV / XLSX</Badge>
             </div>
             <div className="px-6 py-4 flex flex-col gap-3">
-              <label className="flex flex-col items-center gap-3 p-6 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-[#ff7a59]/40 hover:bg-orange-50/30 transition">
+              <label className="flex flex-col items-center gap-3 p-6 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-brand/40 hover:bg-orange-50/30 transition">
                 <Upload className="w-8 h-8 text-slate-300" />
                 <span className="font-semibold text-slate-700 text-[13px]">Select your workbook</span>
                 <span className="text-[11.5px] text-slate-400">CSV or XLSX · up to 500 MB</span>
@@ -504,7 +504,7 @@ export function DataMigrate({ onShowToast }) {
               <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-slate-700">
                 Identifier column
                 <select value={identifierColumn} onChange={(e) => { setIdentifierColumn(e.target.value); invalidate(); }}
-                  disabled={busy} className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50">
+                  disabled={busy} className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50">
                   <option value="">Choose identifier column</option>
                   {workbook?.columns.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
                 </select>
@@ -512,7 +512,7 @@ export function DataMigrate({ onShowToast }) {
               <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-slate-700">
                 Match using
                 <select value={idProperty} onChange={(e) => { setIdProperty(e.target.value); invalidate(); }}
-                  disabled={busy} className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50">
+                  disabled={busy} className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50">
                   <option value="hs_object_id">Record ID · update existing only</option>
                   {properties.filter((p) => p.hasUniqueValue || (type() === '0-1' && p.name === 'email')).map((p) => (
                     <option key={p.name} value={p.name}>{p.label} · create/update</option>
@@ -538,7 +538,7 @@ export function DataMigrate({ onShowToast }) {
               <table className="w-full table-fixed text-[12.5px]">
                 <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-xs">
                   <tr>
-                    <th className="w-[28%] min-w-[180px] px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">
+                    <th className="w-[28%] min-w-45 px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">
                       Workbook column
                     </th>
                     <th className="w-[32%] min-w-[200px] px-5 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide bg-slate-50">
@@ -626,7 +626,7 @@ export function DataMigrate({ onShowToast }) {
             <button type="button"
               onClick={handleValidate}
               disabled={busy || validating}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#ff7a59] text-white text-[13px] font-semibold hover:bg-[#e26746] transition disabled:opacity-50 cursor-pointer">
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand text-white text-[13px] font-semibold hover:bg-brand-hover transition disabled:opacity-50 cursor-pointer">
               {validating ? '⟳ Validating...' : 'Run validation'}
             </button>
           </div>
@@ -760,7 +760,7 @@ export function DataMigrate({ onShowToast }) {
               <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-slate-700">
                 Run mode
                 <select value={runMode} onChange={(e) => setRunMode(e.target.value)} disabled={busy || job.running}
-                  className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#ff7a59]/30 disabled:opacity-50">
+                  className="px-3 py-2 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50">
                   <option value="dry">Dry preview · no HubSpot changes</option>
                   <option value="real">Real migration</option>
                 </select>
@@ -780,7 +780,7 @@ export function DataMigrate({ onShowToast }) {
 
               <div className="flex items-center gap-3 flex-wrap">
                 <button type="button" onClick={handleRun} disabled={busy || job.running || !workbook || !selectedObject || (runMode === 'real' && (!review || review.issueCount > 0 || dirty || confirmation !== 'RUN FOR REAL'))}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#ff7a59] text-white text-[13px] font-semibold hover:bg-[#e26746] transition disabled:opacity-50 cursor-pointer">
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-hover transition disabled:opacity-50 cursor-pointer">
                   <Play className="w-4 h-4" />{runMode === 'real' ? 'Run migration' : 'Run dry preview'}
                 </button>
                 {job.running && (
@@ -851,7 +851,7 @@ export function DataMigrate({ onShowToast }) {
         </span>
         {step < 3 && (
           <button type="button" onClick={() => navigate(Math.min(3, step + 1))} disabled={busy || !workbook || !selectedObject}
-            className="px-4 py-2 rounded-xl bg-[#ff7a59] text-white text-[13px] font-semibold hover:bg-[#e26746] transition disabled:opacity-50 cursor-pointer">
+            className="px-4 py-2 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-hover transition disabled:opacity-50 cursor-pointer">
             {step === 0 ? 'Map columns →' : step === 1 ? 'Review & validate →' : 'Run & monitor →'}
           </button>
         )}

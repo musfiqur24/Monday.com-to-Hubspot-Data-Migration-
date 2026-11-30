@@ -24,7 +24,7 @@ export function Topbar({ activeModule, isConnected }) {
   return (
     <header className="h-16 shrink-0 bg-white border-b border-slate-200 flex items-center justify-between z-30">
       {/* Brand logo & text: exact 240px width to match the sidebar below */}
-      <div className="w-[240px] shrink-0 h-full border-r border-slate-200 flex items-center px-4">
+      <div className="w-60 shrink-0 h-full border-r border-slate-200 flex items-center px-4">
         <a href="/" className="flex items-center gap-2.5 no-underline text-slate-800 text-[15px] font-bold tracking-tight min-w-0">
           <span className="w-8 h-8 rounded-lg bg-orange-50 text-orange-500 flex items-center justify-center shrink-0 shadow-xs">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="#ff7a59" aria-hidden="true">

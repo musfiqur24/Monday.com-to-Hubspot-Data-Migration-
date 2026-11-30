@@ -18,7 +18,7 @@ export function StepperBar({ steps, current, onSelect, canAdvance = false }) {
       {/* progress rail */}
       <div className="w-full h-1.5 bg-slate-100 rounded-full mb-4 overflow-hidden">
         <div
-          className="h-full bg-[#ff7a59] rounded-full transition-all duration-500"
+          className="h-full bg-brand rounded-full transition-all duration-500"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -39,7 +39,7 @@ export function StepperBar({ steps, current, onSelect, canAdvance = false }) {
                 `}
               >
                 <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold transition
-                  ${done ? 'bg-[#ff7a59] text-white' : active ? 'border-2 border-[#ff7a59] text-[#ff7a59] bg-white' : 'border-2 border-slate-200 text-slate-400 bg-white'}
+                  ${done ? 'bg-brand text-white' : active ? 'border-2 border-brand text-brand bg-white' : 'border-2 border-slate-200 text-slate-400 bg-white'}
                 `}>
                   {done ? (
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -48,7 +48,7 @@ export function StepperBar({ steps, current, onSelect, canAdvance = false }) {
                   ) : idx + 1}
                 </span>
                 <span className={`text-[11px] font-medium text-center leading-tight truncate max-w-full px-1
-                  ${active ? 'text-[#df6d50] font-semibold' : done ? 'text-slate-600' : 'text-slate-400'}
+                  ${active ? 'text-brand-dark font-semibold' : done ? 'text-slate-600' : 'text-slate-400'}
                 `}>{label}</span>
               </button>
               {idx < steps.length - 1 && (
