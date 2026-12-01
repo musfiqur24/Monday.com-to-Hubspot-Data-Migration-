@@ -361,9 +361,9 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
                     <thead className="bg-slate-100/70 border-b border-slate-200 text-slate-600 font-semibold text-[11px] sticky top-0">
                       <tr><th className="p-2.5">#</th><th className="p-2.5">Group Label</th><th className="p-2.5">Auto-generated Internal Name</th><th className="p-2.5">Display Order</th></tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                    <tbody className="divide-y divide-slate-200 text-slate-700">
                       {uniqueGroups.slice(0,15).map((g,i) => (
-                        <tr key={i} className="hover:bg-slate-50/50">
+                        <tr key={i} className="border-b border-slate-200 last:border-b-0 hover:bg-slate-50/50">
                           <td className="p-2.5 text-slate-400 font-mono text-[10px]">{i+1}</td>
                           <td className="p-2.5 font-semibold text-slate-800">{g.label}</td>
                           <td className="p-2.5 font-mono text-[11px] text-brand-dark">{g.name}</td>
@@ -448,9 +448,9 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
               <thead className="bg-slate-50 sticky top-0 border-b border-slate-200 font-semibold text-slate-600">
                 <tr><th className="p-3">Internal Name</th><th className="p-3">Label</th><th className="p-3">Status</th><th className="p-3">Details</th></tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-200">
                 {batchResults.map((item,idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/50">
+                  <tr key={idx} className="border-b border-slate-200 last:border-b-0 hover:bg-slate-50/50">
                     <td className="p-3 font-mono font-medium text-slate-800">{item.name}</td>
                     <td className="p-3 text-slate-700 font-medium">{item.label}</td>
                     <td className="p-3">
@@ -1035,7 +1035,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
 
                 <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white text-xs max-h-110 overflow-y-auto">
                   <table className="w-full text-left border-collapse">
-                    <thead className="sticky top-0 bg-slate-100/90 backdrop-blur-xs border-b border-slate-200 text-slate-600 font-semibold text-[11px] z-10">
+                    <thead className="sticky top-0 bg-slate-100 border-b border-slate-200 text-slate-600 font-semibold text-[11px] z-10">
                       <tr>
                         <th className="p-2.5 w-12">#</th>
                         <th className="p-2.5">HubSpot Group</th>
@@ -1046,14 +1046,14 @@ function PropertiesTab({ onShowToast, sharedState }) {
                         <th className="p-2.5">Portal Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                    <tbody className="divide-y divide-slate-200 text-slate-700">
                       {filteredRows.map((r) => {
                         const displayOpts = (!r.isAlreadyInPortal || r.resolvedOptions.length > 0)
                           ? r.resolvedOptions
                           : r.portalOptions;
                         const isShowingPortalOpts = r.isAlreadyInPortal && r.resolvedOptions.length === 0 && r.portalOptions.length > 0;
                         return (
-                          <tr key={r.idx} className={`hover:bg-slate-50/70 transition ${r.isAlreadyInPortal ? 'bg-slate-50/30' : ''}`}>
+                          <tr key={r.idx} className={`border-b border-slate-200 last:border-b-0 hover:bg-slate-50/70 transition ${r.isAlreadyInPortal ? 'bg-slate-50/30' : ''}`}>
                             <td className="p-2.5 text-slate-400 font-mono text-[10px]">{r.idx + 1}</td>
                             <td className="p-2.5 font-medium text-slate-800">
                               {r.rawGroup || <span className="text-slate-300 italic">empty</span>}
@@ -1362,9 +1362,9 @@ function PropertiesTab({ onShowToast, sharedState }) {
               <thead className="bg-slate-50 sticky top-0 border-b border-slate-200 font-semibold text-slate-600">
                 <tr><th className="p-3">Group</th><th className="p-3">Property Name</th><th className="p-3">Label</th><th className="p-3">Status</th><th className="p-3">Details</th></tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-200">
                 {batchResults.map((item,idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/50">
+                  <tr key={idx} className="border-b border-slate-200 last:border-b-0 hover:bg-slate-50/50">
                     <td className="p-3 font-mono text-[11px] text-slate-500">{item.groupName}</td>
                     <td className="p-3 font-mono font-medium text-slate-800">{item.name}</td>
                     <td className="p-3 text-slate-700 font-medium">{item.label}</td>
