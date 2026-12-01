@@ -229,8 +229,9 @@ export class HubspotSchema {
           if (typeof opt === 'object' && opt !== null) {
             return {
               label: String(opt.label || opt.value || `Option ${idx + 1}`),
-              value: normalizeIdentifier(opt.value || opt.label || `option_${idx + 1}`),
-              displayOrder: opt.displayOrder ?? idx
+              value: String(opt.value ?? '').trim() || normalizeIdentifier(opt.label || `option_${idx + 1}`),
+              displayOrder: opt.displayOrder ?? idx,
+              hidden: Boolean(opt.hidden)
             };
           }
           return {

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   FolderPlus, Settings2, Upload, RefreshCw, CheckCircle2, AlertTriangle, XCircle,
-  Download, Plus, Table, Layers, FileSpreadsheet, ArrowRight, ChevronDown, Check, Filter, Sparkles
+  Download, Plus, Table, Layers, FileSpreadsheet, ArrowRight, ChevronDown, Check, Filter, Sparkles,
+  Pencil, X
 } from 'lucide-react';
 import { request } from '../../hooks/useApi.js';
 import { PageShell } from '../../components/layout/PageShell.jsx';
@@ -502,10 +503,14 @@ function PropertiesTab({ onShowToast, sharedState }) {
   const [fixedGroup, setFixedGroup]         = useState('');
   const [autoCreateGroups, setAutoCreateGroups] = useState(true);
 
-  // Interactive row type overrides & search
-  const [rowOverrides, setRowOverrides]     = useState({}); // { [rowIdx]: { type, fieldType, key } }
-  const [previewSearch, setPreviewSearch]   = useState('');
-  const [filterView, setFilterView]         = useState('all'); // 'all' | 'new' | 'existing'
+  // Interactive row type overrides, option overrides & search
+  const [rowOverrides, setRowOverrides]           = useState({}); // { [rowIdx]: { type, fieldType, key } }
+  const [rowOptionOverrides, setRowOptionOverrides] = useState({}); // { [rowIdx]: [{ label, value, displayOrder, hidden }] }
+  const [editingOptionsIdx, setEditingOptionsIdx]   = useState(null);
+  const [optionDrafts, setOptionDrafts]             = useState([]);
+  const [bulkOptionText, setBulkOptionText]         = useState('');
+  const [previewSearch, setPreviewSearch]           = useState('');
+  const [filterView, setFilterView]                 = useState('all'); // 'all' | 'new' | 'existing'
 
   const [creatingBatch, setCreatingBatch]   = useState(false);
   const [batchResults, setBatchResults]     = useState(null);
@@ -542,21 +547,24 @@ function PropertiesTab({ onShowToast, sharedState }) {
   }, [selectedObject, loadGroups, loadExistingProperties]);
 
   // Index existing properties by name and by label for instant O(1) checks
-  const existingPropNames = useMemo(() => {
-    const s = new Set();
+  const existingPropsByName = useMemo(() => {
+    const m = new Map();
     for (const p of existingProperties) {
-      if (p.name) s.add(p.name.toLowerCase());
+      if (p.name) m.set(p.name.toLowerCase(), p);
     }
-    return s;
+    return m;
   }, [existingProperties]);
 
-  const existingPropLabels = useMemo(() => {
-    const s = new Set();
+  const existingPropsByLabel = useMemo(() => {
+    const m = new Map();
     for (const p of existingProperties) {
-      if (p.label) s.add(String(p.label).trim().toLowerCase());
+      if (p.label) m.set(String(p.label).trim().toLowerCase(), p);
     }
-    return s;
+    return m;
   }, [existingProperties]);
+
+  const existingPropNames = useMemo(() => new Set(existingPropsByName.keys()), [existingPropsByName]);
+  const existingPropLabels = useMemo(() => new Set(existingPropsByLabel.keys()), [existingPropsByLabel]);
 
   const handleManualLabelChange = (val) =>
     setManualForm(p => ({ ...p, label: val, name: p.autoName ? slugify(val) : p.name }));
@@ -600,7 +608,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setParsing(true); setBatchResults(null); setRowOverrides({});
+    setParsing(true); setBatchResults(null); setRowOverrides({}); setRowOptionOverrides({}); setEditingOptionsIdx(null);
     const fd = new FormData(); fd.append('file', file);
     try {
       const res = await request('/api/hubspot/schema/parse', 'POST', fd);
@@ -623,11 +631,20 @@ function PropertiesTab({ onShowToast, sharedState }) {
   };
 
   const parseOptions = (optStr) => {
-    if (!optStr || !optStr.trim()) return [];
-    return optStr.split(';').map((pair, idx) => {
+    if (!optStr || !String(optStr).trim()) return [];
+    const str = String(optStr).trim();
+    const parts = (str.includes(';') || str.includes('\n'))
+      ? str.split(/[;\n]+/)
+      : str.includes(',')
+      ? str.split(',')
+      : [str];
+    return parts.map((pair, idx) => {
       const [lbl, val] = pair.split('|');
       const cleanLabel = (lbl || '').trim();
-      const cleanValue = (val || lbl || '').trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+      const rawVal = val !== undefined ? val.trim() : cleanLabel;
+      const cleanValue = val !== undefined && rawVal
+        ? rawVal
+        : cleanLabel.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
       return { label: cleanLabel, value: cleanValue || `option_${idx + 1}`, displayOrder: idx + 1, hidden: false };
     }).filter(o => o.label);
   };
@@ -679,9 +696,19 @@ function PropertiesTab({ onShowToast, sharedState }) {
       const resolvedFieldType = override?.fieldType || autoMapped.fieldType;
       const resolvedKey       = override?.key || autoMapped.optionKey || 'string:text';
 
-      const isExistingName  = Boolean(pName && existingPropNames.has(pName.toLowerCase()));
-      const isExistingLabel = Boolean(rawLabel && existingPropLabels.has(rawLabel.toLowerCase()));
+      const existingByName  = pName ? existingPropsByName.get(pName.toLowerCase()) : null;
+      const existingByLabel = rawLabel ? existingPropsByLabel.get(rawLabel.toLowerCase()) : null;
+      const existingProp    = existingByName || existingByLabel || null;
+      const isExistingName  = Boolean(existingByName);
+      const isExistingLabel = Boolean(existingByLabel);
       const isAlreadyInPortal = isExistingName || isExistingLabel;
+
+      const needsOptions      = ['select', 'checkbox', 'radio'].includes(resolvedFieldType);
+      const isSingleCheckbox  = resolvedFieldType === 'booleancheckbox';
+      const rawOptStr         = columnMap.options && row[columnMap.options] ? safeStr(row[columnMap.options]).trim() : '';
+      const parsedCsvOptions  = parseOptions(rawOptStr);
+      const resolvedOptions   = rowOptionOverrides[idx] ?? parsedCsvOptions;
+      const portalOptions     = Array.isArray(existingProp?.options) ? existingProp.options : [];
 
       return {
         idx,
@@ -695,13 +722,18 @@ function PropertiesTab({ onShowToast, sharedState }) {
         resolvedType,
         resolvedFieldType,
         resolvedKey,
+        needsOptions,
+        isSingleCheckbox,
+        rawOptStr,
+        resolvedOptions,
+        portalOptions,
         isExistingName,
         isExistingLabel,
         isAlreadyInPortal,
         rawRow: row
       };
     });
-  }, [fileData, columnMap, fixedGroup, rowOverrides, existingPropNames, existingPropLabels]);
+  }, [fileData, columnMap, fixedGroup, rowOverrides, rowOptionOverrides, existingPropsByName, existingPropsByLabel]);
 
   // Filtered rows for the preview table
   const filteredRows = useMemo(() => {
@@ -716,7 +748,9 @@ function PropertiesTab({ onShowToast, sharedState }) {
       list = list.filter(r =>
         r.rawLabel.toLowerCase().includes(q) ||
         r.pName.toLowerCase().includes(q) ||
-        String(r.rawGroup).toLowerCase().includes(q)
+        String(r.rawGroup).toLowerCase().includes(q) ||
+        r.resolvedOptions.some(o => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q)) ||
+        r.portalOptions.some(o => String(o.label || '').toLowerCase().includes(q))
       );
     }
     return list;
@@ -726,17 +760,53 @@ function PropertiesTab({ onShowToast, sharedState }) {
   const existingCount = useMemo(() => annotatedRows.filter(r => r.isAlreadyInPortal).length, [annotatedRows]);
   const newCount      = totalRowCount - existingCount;
 
+  const editingRow = editingOptionsIdx !== null
+    ? annotatedRows.find(r => r.idx === editingOptionsIdx) || null
+    : null;
+
+  const openOptionsModal = (row) => {
+    const baseOpts = (!row.isAlreadyInPortal || row.resolvedOptions.length > 0)
+      ? row.resolvedOptions
+      : row.portalOptions.map((o, idx) => ({
+          label: String(o.label || o.value || ''),
+          value: String(o.value || ''),
+          displayOrder: o.displayOrder ?? idx + 1,
+          hidden: Boolean(o.hidden),
+          valueEdited: true
+        }));
+    setOptionDrafts(baseOpts.map((o, i) => ({
+      label: o.label || '',
+      value: o.value || '',
+      displayOrder: o.displayOrder ?? i + 1,
+      hidden: Boolean(o.hidden),
+      valueEdited: Boolean(o.value)
+    })));
+    setBulkOptionText('');
+    setEditingOptionsIdx(row.idx);
+  };
+
+  const handleSaveOptionsModal = () => {
+    if (editingOptionsIdx === null) return;
+    const cleaned = optionDrafts
+      .map((o, i) => {
+        const lbl = String(o.label || '').trim();
+        const val = String(o.value || '').trim() || lbl.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') || `option_${i + 1}`;
+        return { label: lbl, value: val, displayOrder: i + 1, hidden: Boolean(o.hidden) };
+      })
+      .filter(o => o.label);
+    setRowOptionOverrides(prev => ({ ...prev, [editingOptionsIdx]: cleaned }));
+    setEditingOptionsIdx(null);
+  };
+
   const handleCreateBatch = async () => {
     if (!annotatedRows.length) return;
     if (!columnMap.label) { onShowToast?.('Please map the Property Name / Label column.', 'error'); return; }
     if (!columnMap.groupName && !fixedGroup) { onShowToast?.('Please map a Group Name column or select a fixed group.', 'error'); return; }
 
     setCreatingBatch(true); setBatchResults(null);
-    const needsOptions = (ft) => ft === 'select' || ft === 'checkbox';
     const payload = annotatedRows.map(r => {
       const pDesc = columnMap.description && r.rawRow[columnMap.description] ? safeStr(r.rawRow[columnMap.description]).trim() : '';
-      const rawOpts = columnMap.options && r.rawRow[columnMap.options] ? safeStr(r.rawRow[columnMap.options]).trim() : '';
-      const parsedOptions = needsOptions(r.resolvedFieldType) ? parseOptions(rawOpts) : [];
+      const parsedOptions = r.needsOptions ? r.resolvedOptions : [];
       return {
         groupName: r.gName,
         groupLabel: r.rawGroup,
@@ -972,51 +1042,121 @@ function PropertiesTab({ onShowToast, sharedState }) {
                         <th className="p-2.5">Field Name (Label)</th>
                         <th className="p-2.5">Internal Name</th>
                         <th className="p-2.5 min-w-55">Field Type (Changeable)</th>
+                        <th className="p-2.5 min-w-56">Options (to create)</th>
                         <th className="p-2.5">Portal Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-slate-700">
-                      {filteredRows.map((r) => (
-                        <tr key={r.idx} className={`hover:bg-slate-50/70 transition ${r.isAlreadyInPortal ? 'bg-slate-50/30' : ''}`}>
-                          <td className="p-2.5 text-slate-400 font-mono text-[10px]">{r.idx + 1}</td>
-                          <td className="p-2.5 font-medium text-slate-800">
-                            {r.rawGroup || <span className="text-slate-300 italic">empty</span>}
-                          </td>
-                          <td className="p-2.5 font-medium text-slate-800">
-                            {r.rawLabel || <span className="text-slate-300 italic">empty</span>}
-                          </td>
-                          <td className="p-2.5 font-mono text-[11px] text-brand-dark">
-                            {r.pName || <span className="text-slate-300 italic">empty</span>}
-                          </td>
-                          <td className="p-2.5">
-                            <select
-                              value={r.resolvedKey}
-                              onChange={e => handleRowTypeChange(r.idx, e.target.value)}
-                              className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30 transition cursor-pointer"
-                            >
-                              {FIELD_TYPE_SELECT_OPTIONS.map(opt => (
-                                <option key={opt.key} value={opt.key}>
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                          <td className="p-2.5 whitespace-nowrap">
-                            {r.isAlreadyInPortal ? (
-                              <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                                In Portal (will skip)
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                ✓ Ready to create
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
+                      {filteredRows.map((r) => {
+                        const displayOpts = (!r.isAlreadyInPortal || r.resolvedOptions.length > 0)
+                          ? r.resolvedOptions
+                          : r.portalOptions;
+                        const isShowingPortalOpts = r.isAlreadyInPortal && r.resolvedOptions.length === 0 && r.portalOptions.length > 0;
+                        return (
+                          <tr key={r.idx} className={`hover:bg-slate-50/70 transition ${r.isAlreadyInPortal ? 'bg-slate-50/30' : ''}`}>
+                            <td className="p-2.5 text-slate-400 font-mono text-[10px]">{r.idx + 1}</td>
+                            <td className="p-2.5 font-medium text-slate-800">
+                              {r.rawGroup || <span className="text-slate-300 italic">empty</span>}
+                            </td>
+                            <td className="p-2.5 font-medium text-slate-800">
+                              {r.rawLabel || <span className="text-slate-300 italic">empty</span>}
+                            </td>
+                            <td className="p-2.5 font-mono text-[11px] text-brand-dark">
+                              {r.pName || <span className="text-slate-300 italic">empty</span>}
+                            </td>
+                            <td className="p-2.5">
+                              <select
+                                value={r.resolvedKey}
+                                onChange={e => handleRowTypeChange(r.idx, e.target.value)}
+                                className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30 transition cursor-pointer"
+                              >
+                                {FIELD_TYPE_SELECT_OPTIONS.map(opt => (
+                                  <option key={opt.key} value={opt.key}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td className="p-2.5">
+                              {r.needsOptions ? (
+                                <div className="flex flex-wrap items-center gap-1">
+                                  {isShowingPortalOpts && (
+                                    <span className="text-[10px] text-slate-400 font-medium mr-0.5">Portal:</span>
+                                  )}
+                                  {displayOpts.slice(0, 4).map((opt, oi) => (
+                                    <span
+                                      key={oi}
+                                      title={`Label: ${opt.label} | Value: ${opt.value}`}
+                                      className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10.5px] font-medium border ${
+                                        r.isAlreadyInPortal
+                                          ? 'bg-slate-100 text-slate-600 border-slate-200'
+                                          : 'bg-orange-50 text-brand-dark border-orange-200'
+                                      }`}
+                                    >
+                                      {opt.label || opt.value}
+                                    </span>
+                                  ))}
+                                  {displayOpts.length > 4 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => openOptionsModal(r)}
+                                      className="inline-flex items-center px-1.5 py-0.5 rounded text-[10.5px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition cursor-pointer"
+                                    >
+                                      +{displayOpts.length - 4} more
+                                    </button>
+                                  )}
+                                  {displayOpts.length === 0 && (
+                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10.5px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                                      No options (defaults to Option 1)
+                                    </span>
+                                  )}
+                                  {!r.isAlreadyInPortal ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => openOptionsModal(r)}
+                                      title="View or edit options to create"
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10.5px] font-semibold text-brand-dark hover:bg-brand-light border border-transparent hover:border-orange-200 transition cursor-pointer"
+                                    >
+                                      <Pencil size={10} />
+                                      <span>{displayOpts.length ? 'Edit' : 'Add'}</span>
+                                    </button>
+                                  ) : displayOpts.length > 0 && displayOpts.length <= 4 ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => openOptionsModal(r)}
+                                      title="View all options"
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10.5px] font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                                    >
+                                      View
+                                    </button>
+                                  ) : null}
+                                </div>
+                              ) : r.isSingleCheckbox ? (
+                                <div className="flex items-center gap-1">
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200">Yes (true)</span>
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200">No (false)</span>
+                                </div>
+                              ) : (
+                                <span className="text-slate-300">—</span>
+                              )}
+                            </td>
+                            <td className="p-2.5 whitespace-nowrap">
+                              {r.isAlreadyInPortal ? (
+                                <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                                  In Portal (will skip)
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                  ✓ Ready to create
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
                       {filteredRows.length === 0 && (
                         <tr>
-                          <td colSpan="6" className="p-6 text-center text-slate-400 italic">
+                          <td colSpan="7" className="p-6 text-center text-slate-400 italic">
                             No properties match the selected filter.
                           </td>
                         </tr>
@@ -1034,7 +1174,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
               <div className="flex items-center justify-end gap-3 mt-2">
                 <button
                   type="button"
-                  onClick={() => { setFileData(null); setRowOverrides({}); }}
+                  onClick={() => { setFileData(null); setRowOverrides({}); setRowOptionOverrides({}); setEditingOptionsIdx(null); }}
                   disabled={creatingBatch}
                   className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
                 >
@@ -1242,6 +1382,152 @@ function PropertiesTab({ onShowToast, sharedState }) {
             </table>
           </div>
         </section>
+      )}
+
+      {/* Row Options Viewer / Editor Modal */}
+      {editingRow && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 relative flex flex-col gap-4 max-h-[85vh]">
+            <button
+              type="button"
+              onClick={() => setEditingOptionsIdx(null)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100 transition cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+
+            <div>
+              <div className="flex items-center gap-2 pr-8">
+                <h3 className="text-sm font-bold text-slate-900">
+                  Options for "{editingRow.rawLabel || editingRow.pName}"
+                </h3>
+                <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded bg-orange-50 text-brand-dark border border-orange-200">
+                  {FIELD_TYPE_SELECT_OPTIONS.find(o => o.key === editingRow.resolvedKey)?.label || editingRow.resolvedFieldType}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5 font-mono">
+                Internal name: {editingRow.pName} · Group: {editingRow.gName}
+              </p>
+              {editingRow.isAlreadyInPortal && (
+                <p className="text-[11px] text-slate-600 bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 mt-2">
+                  This property is already in your HubSpot portal and will be skipped during batch creation.
+                </p>
+              )}
+            </div>
+
+            {!editingRow.isAlreadyInPortal && (
+              <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <input
+                  type="text"
+                  placeholder="Quick add (e.g. Active|active; Inactive|inactive or Option A, Option B)"
+                  value={bulkOptionText}
+                  onChange={e => setBulkOptionText(e.target.value)}
+                  className="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const parsed = parseOptions(bulkOptionText);
+                    if (!parsed.length) return;
+                    setOptionDrafts(prev => [
+                      ...prev,
+                      ...parsed.map((o, i) => ({ ...o, displayOrder: prev.length + i + 1, valueEdited: true }))
+                    ]);
+                    setBulkOptionText('');
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer shrink-0"
+                >
+                  Append
+                </button>
+              </div>
+            )}
+
+            <div className="flex-1 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
+              {optionDrafts.length === 0 ? (
+                <div className="p-6 text-center text-xs text-slate-400 italic">
+                  No options defined yet. Click "Add Option" below or paste above.
+                </div>
+              ) : (
+                optionDrafts.map((opt, i) => (
+                  <div key={i} className="flex items-center gap-2 px-3 py-2 bg-white">
+                    <span className="text-[10px] font-mono text-slate-400 w-6 shrink-0">{i + 1}</span>
+                    <input
+                      type="text"
+                      placeholder="Label"
+                      value={opt.label}
+                      readOnly={editingRow.isAlreadyInPortal}
+                      onChange={e => {
+                        const rows = [...optionDrafts];
+                        const lbl = e.target.value;
+                        rows[i] = {
+                          ...rows[i],
+                          label: lbl,
+                          value: rows[i].valueEdited ? rows[i].value : lbl.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '')
+                        };
+                        setOptionDrafts(rows);
+                      }}
+                      className="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 read-only:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand/30"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Internal value"
+                      value={opt.value}
+                      readOnly={editingRow.isAlreadyInPortal}
+                      onChange={e => {
+                        const rows = [...optionDrafts];
+                        rows[i] = { ...rows[i], value: e.target.value, valueEdited: true };
+                        setOptionDrafts(rows);
+                      }}
+                      className="w-44 font-mono border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 read-only:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand/30"
+                    />
+                    {!editingRow.isAlreadyInPortal && (
+                      <button
+                        type="button"
+                        onClick={() => setOptionDrafts(prev => prev.filter((_, j) => j !== i))}
+                        className="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition cursor-pointer"
+                      >
+                        <XCircle size={14} />
+                      </button>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
+              {!editingRow.isAlreadyInPortal ? (
+                <button
+                  type="button"
+                  onClick={() => setOptionDrafts(prev => [...prev, { label: '', value: '', displayOrder: prev.length + 1, hidden: false, valueEdited: false }])}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-dark border border-orange-200 bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-lg transition cursor-pointer"
+                >
+                  <Plus size={13} /> Add Option
+                </button>
+              ) : (
+                <span className="text-[11px] text-slate-400">{optionDrafts.length} option(s)</span>
+              )}
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingOptionsIdx(null)}
+                  className="px-4 py-1.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                >
+                  {editingRow.isAlreadyInPortal ? 'Close' : 'Cancel'}
+                </button>
+                {!editingRow.isAlreadyInPortal && (
+                  <button
+                    type="button"
+                    onClick={handleSaveOptionsModal}
+                    className="px-4 py-1.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                  >
+                    Save Options ({optionDrafts.filter(o => o.label.trim()).length})
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
