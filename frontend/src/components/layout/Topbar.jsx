@@ -1,6 +1,21 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { request } from '../../hooks/useApi.js';
 
 export function Topbar({ activeModule, isConnected }) {
+  const [account, setAccount] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    request('/api/hubspot/objects')
+      .then((catalogue) => { if (!cancelled) setAccount(catalogue); })
+      .catch(() => { if (!cancelled) setAccount(null); });
+    return () => { cancelled = true; };
+  }, [isConnected]);
+
+  const accountLabel = account?.portalId
+    ? `${account.portalName || 'HubSpot'} · Portal ${account.portalId}`
+    : 'HubSpot account unavailable';
+
   const getLabel = () => {
     switch (activeModule) {
       case 'data-migrate':
@@ -36,12 +51,15 @@ export function Topbar({ activeModule, isConnected }) {
       </div>
 
       {/* Breadcrumb section */}
-      <div className="flex-1 px-6 flex items-center">
+      <div className="flex-1 min-w-0 px-6 flex items-center">
         <span className="text-xs text-slate-400 font-medium">{getLabel()}</span>
       </div>
 
       {/* Right controls */}
-      <div className="flex items-center gap-3 px-6">
+      <div className="flex items-center gap-3 px-6 min-w-0">
+        <span title={accountLabel} aria-label={`HubSpot account: ${accountLabel}`} className="max-w-xs truncate px-2.5 py-1 rounded-full bg-orange-50 text-[11.5px] font-medium text-slate-700">
+          {accountLabel}
+        </span>
         <span className="px-2.5 py-1 bg-slate-100 rounded-md text-[11px] font-medium text-slate-500">
           Local workspace
         </span>

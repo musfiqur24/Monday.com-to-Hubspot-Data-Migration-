@@ -143,8 +143,6 @@ The `/resources/{number}/` → asset-ID assumption cannot be established from th
 - Native SQLite installation failure: use a supported Node release and ensure the package's prebuilt binary can download; otherwise install Python and Visual Studio C++ build tools. This project uses better-sqlite3 12 for Node 20–24 compatibility.
 - Temp failure or size mismatch: inspect the local report; uploaded IDs remain saved and are never automatically uploaded again.
 
-Tests use `node:test` and Undici MockAgent with external networking disabled; no real Monday/HubSpot API calls are made.
-
 ## Full contact migration
 
 `contactMode: "upsert"` loads all valid-email rows, including contacts without attachments. HubSpot properties are discovered with `GET /crm/properties/2026-09/contacts`. Suggestions require a unique writable match by normalized name or label; ambiguous/unmatched columns remain blank for review. All detail columns must be represented in the review table before upsert runs. The saved `propertyMappings` configuration controls the fields written. A blank destination explicitly skips that column. Empty cells never erase existing HubSpot values.

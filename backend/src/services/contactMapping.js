@@ -64,7 +64,11 @@ export function suggestMappings(columns, properties, mapping) {
           return true;
         return false;
       });
-      const target = matches.length === 1 ? matches[0] : null;
+      // Prefer the requested internal property when other labels also match Timezone.
+      const timezone = normExcel === 'timezone'
+        ? matches.find((p) => p.name === 'timezone')
+        : null;
+      const target = timezone || (matches.length === 1 ? matches[0] : null);
       if (target) used.add(target.name);
       return {
         excel,

@@ -14,6 +14,24 @@ const ep = (suffix) => `/api/hubspot/${MODE}/${suffix}`;
 const STEPS = ['Choose workbook', 'Map columns', 'Review & validate', 'Run & monitor'];
 const normalize = (v) => String(v).toLowerCase().replace(/[^a-z0-9]/g, '');
 
+// Explicit source aliases for the Ontraport contact workbook.
+const CONTACT_COLUMN_ALIASES = {
+  'bulk sms status': 'bulk_sms_status',
+  'bulk email status': 'bulk_email_status',
+  'zip code': 'zip',
+  'last activity': 'ontraport_last_activi',
+  'sacs requested cpe': 'f2009',
+  'sacs requested cpe?': 'f3608',
+  'mdf requested cpe': 'f3051',
+  'mdf requested cpe?': 'f5218',
+  'bktc requested cpe': 'f3200',
+  'bktc requested cpe?': 'f3609',
+  'ctc requested cpe': 'f3205',
+  'ctc requested cpe?': 'f3607',
+  'shc requested cpe': 'f3231',
+  'shc requested cpe?': 'f3610',
+};
+
 function planBadge(variant) {
   const map = { neutral: 'neutral', success: 'success', warning: 'warning', error: 'error', blocked: 'error', completed: 'success', completed_with_errors: 'warning', cancelled: 'warning', idle: 'neutral', previewing: 'info', migrating: 'info', validating: 'info' };
   return map[variant] ?? 'neutral';
@@ -109,7 +127,6 @@ export function DataMigrate({ onShowToast }) {
 
   // Step 1 state
   const [objects, setObjects] = useState([]);
-  const [portalMeta, setPortalMeta] = useState('');
   const [credentials, setCredentials] = useState('');
   const [selectedObject, setSelectedObject] = useState(null);
   const [workbook, setWorkbook] = useState(null);
@@ -137,6 +154,7 @@ export function DataMigrate({ onShowToast }) {
   const [loaded, setLoaded] = useState(false);
 
   const fileRef = useRef(null);
+  const notifiedRunsRef = useRef(new Set());
   const jobRef = useRef(job);
   jobRef.current = job;
 
@@ -157,7 +175,6 @@ export function DataMigrate({ onShowToast }) {
   const loadCatalogue = useCallback(async (refresh = false) => {
     const cat = await request(`/api/hubspot/objects${refresh ? '?refresh=true' : ''}`);
     setObjects(cat.objects);
-    setPortalMeta(`${cat.portalName ?? 'HubSpot'} · Portal ${cat.portalId}`);
     if (cat.warnings?.length) toast(cat.warnings.join(' '), 'info');
     return cat;
   }, [toast]);
@@ -174,10 +191,22 @@ export function DataMigrate({ onShowToast }) {
       const usedProps = new Set();
       const autoMap = Object.fromEntries(
         wb.columns.map((col) => {
-          const match = props.find((p) =>
+          const timezone = normalize(col.name) === 'timezone'
+            ? props.find((p) => p.name === 'timezone' && !p.modificationMetadata?.readOnlyValue && !p.calculated)
+            : null;
+          const aliasName = obj.objectTypeId === '0-1' ? CONTACT_COLUMN_ALIASES[col.name.trim().toLowerCase()] : null;
+          const alias = aliasName
+            ? props.find((p) => p.name === aliasName && !p.modificationMetadata?.readOnlyValue && !p.calculated)
+            : null;
+          const exact = props.find((p) =>
+            !p.modificationMetadata?.readOnlyValue && !p.calculated &&
+            (p.name.trim().toLowerCase() === col.name.trim().toLowerCase() ||
+             p.label.trim().toLowerCase() === col.name.trim().toLowerCase())
+          );
+          const match = (alias ?? timezone ?? exact ?? props.find((p) =>
             !p.modificationMetadata?.readOnlyValue && !p.calculated &&
             (normalize(p.name) === normalize(col.name) || normalize(p.label) === normalize(col.name))
-          )?.name ?? '';
+          ))?.name ?? '';
           if (match && usedProps.has(match)) return [col.name, ''];
           if (match) usedProps.add(match);
           return [col.name, match];
@@ -244,6 +273,27 @@ export function DataMigrate({ onShowToast }) {
   }, []); // eslint-disable-line
 
   function applyJob(j) {
+    const previous = jobRef.current;
+    const runKey = j?.runId ?? j?.startedAt;
+    const terminal = ['completed', 'completed_with_errors', 'failed', 'blocked', 'cancelled', 'interrupted'].includes(j?.phase);
+    if (previous.running && !j?.running && terminal &&
+        (!runKey || !notifiedRunsRef.current.has(runKey))) {
+      if (runKey) notifiedRunsRef.current.add(runKey);
+      const label = j.dryRun ? 'Dry preview' : 'Migration';
+      const counts = [
+        `${(j.succeeded ?? 0).toLocaleString()} ${j.dryRun ? 'previewed' : 'succeeded'}`,
+        `${(j.failed ?? 0).toLocaleString()} failed`,
+        `${(j.skipped ?? 0).toLocaleString()} reused`,
+      ].join(' · ');
+      if (j.phase === 'completed' || j.phase === 'completed_with_errors') {
+        toast(`${label} completed: ${counts}.`, j.phase === 'completed_with_errors' || j.failed > 0 ? 'error' : 'success');
+      } else if (j.phase === 'cancelled') {
+        toast(`${label} stopped: ${counts}.`, 'info');
+      } else {
+        toast(`${label} ${j.phase}: ${j.error || 'Review the run results for details.'}`, 'error');
+      }
+    }
+    jobRef.current = j;
     setJob(j);
     setReview(j?.review || null);
     setLogs((j?.logs || []).map((e) => ({ ...e, level: e.level ?? 'info' })));
@@ -414,7 +464,7 @@ export function DataMigrate({ onShowToast }) {
             <div className="flex items-start justify-between px-6 py-4 border-b border-slate-100">
               <div>
                 <h2 className="font-bold text-slate-800 text-[15px]">Destination object</h2>
-                <p className="text-[12px] text-slate-400 mt-0.5">{portalMeta || 'Objects are fetched from your connected HubSpot portal.'}</p>
+                <p className="text-[12px] text-slate-400 mt-0.5">Objects are fetched from your connected HubSpot portal.</p>
               </div>
               <button type="button" onClick={() => action(() => loadCatalogue(true), 'Refreshing objects...')} disabled={busy}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-[12.5px] text-slate-600 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50">

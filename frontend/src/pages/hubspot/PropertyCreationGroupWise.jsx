@@ -63,7 +63,6 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
   // Portal & object selection
   const [objects, setObjects] = useState([]);
   const [selectedObject, setSelectedObject] = useState('0-1');
-  const [portalMeta, setPortalMeta] = useState('');
   const [loadingObjects, setLoadingObjects] = useState(false);
 
   // Available groups for this object
@@ -111,7 +110,6 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
     try {
       const cat = await request(`/api/hubspot/objects${refresh ? '?refresh=true' : ''}`);
       setObjects(cat.objects || []);
-      setPortalMeta(`${cat.portalName ?? 'HubSpot'} · Portal ${cat.portalId}`);
       if (!selectedObject && cat.objects?.length) {
         setSelectedObject(cat.objects[0].objectTypeId);
       }
@@ -405,11 +403,6 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
               Choose which HubSpot CRM object you want to create properties for.
             </p>
           </div>
-          {portalMeta && (
-            <span className="text-[11.5px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium self-start sm:self-auto">
-              {portalMeta}
-            </span>
-          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
@@ -865,7 +858,7 @@ export function PropertyCreationGroupWise({ onShowToast, onSwitchTab }) {
                   className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
                 />
                 <span className="text-[10px] text-slate-400 mt-1 block">
-                  Separate values with semicolons or commas.
+                  Separate options with semicolons. Commas stay inside option text. Internal values default to the exact label.
                 </span>
               </div>
             )}

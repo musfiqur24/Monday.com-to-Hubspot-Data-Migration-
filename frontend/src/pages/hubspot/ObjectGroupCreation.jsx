@@ -22,7 +22,6 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
   // Portal & object selection
   const [objects, setObjects] = useState([]);
   const [selectedObject, setSelectedObject] = useState('0-1'); // default Contacts
-  const [portalMeta, setPortalMeta] = useState('');
   const [loadingObjects, setLoadingObjects] = useState(false);
 
   // Existing groups
@@ -51,7 +50,6 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
     try {
       const cat = await request(`/api/hubspot/objects${refresh ? '?refresh=true' : ''}`);
       setObjects(cat.objects || []);
-      setPortalMeta(`${cat.portalName ?? 'HubSpot'} · Portal ${cat.portalId}`);
       if (!selectedObject && cat.objects?.length) {
         setSelectedObject(cat.objects[0].objectTypeId);
       }
@@ -286,11 +284,6 @@ export function ObjectGroupCreation({ onShowToast, onSwitchTab }) {
               Choose the HubSpot CRM object where property groups will be created.
             </p>
           </div>
-          {portalMeta && (
-            <span className="text-[11.5px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium self-start sm:self-auto">
-              {portalMeta}
-            </span>
-          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">

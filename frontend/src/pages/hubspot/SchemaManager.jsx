@@ -101,7 +101,7 @@ function TabBar({ active, onChange }) {
 
 /* ─── Object Group Creation tab ───────────────────────────────────────────── */
 function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
-  const { objects, selectedObject, setSelectedObject, portalMeta, loadingObjects, loadObjects } = sharedState;
+  const { objects, selectedObject, setSelectedObject, loadingObjects, loadObjects } = sharedState;
 
   const [existingGroups, setExistingGroups] = useState([]);
   const [loadingGroups, setLoadingGroups]   = useState(false);
@@ -115,6 +115,12 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
   const [columnMap, setColumnMap]           = useState({ name: '', label: '', displayOrder: '' });
   const [creatingBatch, setCreatingBatch]   = useState(false);
   const [batchResults, setBatchResults]     = useState(null);
+
+  const clearFile = () => {
+    setFileData(null);
+    setColumnMap({ name: '', label: '', displayOrder: '' });
+    if (fileRef.current) fileRef.current.value = '';
+  };
 
   const loadGroups = useCallback(async (objType) => {
     if (!objType) return;
@@ -149,6 +155,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
       } else {
         onShowToast?.(`Group "${manualForm.label}" created successfully!`, 'success');
         setManualForm({ name: '', label: '', displayOrder: -1, autoName: true });
+        clearFile();
       }
       loadGroups(selectedObject);
     } catch (err) { onShowToast?.(err.message, 'error'); }
@@ -218,7 +225,8 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
       const ex = (res.results||[]).filter(r=>r.status==='already_exists').length;
       const fa = (res.results||[]).filter(r=>r.status==='failed').length;
       onShowToast?.(`Batch finished: ${cr} created, ${ex} already exist, ${fa} failed.`, fa ? 'warning' : 'success');
-      loadGroups(selectedObject);
+      if (res.results?.length && res.results.every(r => ['created', 'already_exists'].includes(r.status))) clearFile();
+      await loadGroups(selectedObject);
     } catch (err) { onShowToast?.('Batch creation failed: ' + err.message, 'error'); }
     finally { setCreatingBatch(false); }
   };
@@ -245,7 +253,6 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
             <h3 className="text-sm font-bold text-slate-800">1. Select Destination Object</h3>
             <p className="text-xs text-slate-400 mt-0.5">Choose the HubSpot CRM object where property groups will be created.</p>
           </div>
-          {portalMeta && <span className="text-[11.5px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium self-start sm:self-auto">{portalMeta}</span>}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
           <div className="sm:col-span-2">
@@ -376,7 +383,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
                 {uniqueGroups.length > 15 && <p className="text-[10.5px] text-slate-400 mt-1 italic">Showing first 15 of {uniqueGroups.length} unique groups. All {uniqueGroups.length} will be created.</p>}
               </div>
               <div className="flex items-center justify-end gap-3 mt-2">
-                <button type="button" onClick={() => setFileData(null)} disabled={creatingBatch}
+                <button type="button" onClick={clearFile} disabled={creatingBatch}
                   className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">Clear File</button>
                 <button type="button" onClick={handleCreateBatch} disabled={creatingBatch || !uniqueGroups.length}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50">
@@ -484,7 +491,7 @@ function GroupsTab({ onShowToast, onSwitchTab, sharedState }) {
 
 /* ─── Property Creation tab ───────────────────────────────────────────────── */
 function PropertiesTab({ onShowToast, sharedState }) {
-  const { objects, selectedObject, setSelectedObject, portalMeta, loadingObjects, loadObjects } = sharedState;
+  const { objects, selectedObject, setSelectedObject, loadingObjects, loadObjects } = sharedState;
 
   const [groups, setGroups]               = useState([]);
   const [loadingGroups, setLoadingGroups] = useState(false);
@@ -514,6 +521,20 @@ function PropertiesTab({ onShowToast, sharedState }) {
 
   const [creatingBatch, setCreatingBatch]   = useState(false);
   const [batchResults, setBatchResults]     = useState(null);
+
+  const clearFile = () => {
+    setFileData(null);
+    setColumnMap({ groupName: '', name: '', label: '', type: '', fieldType: '', description: '', options: '' });
+    setFixedGroup('');
+    setRowOverrides({});
+    setRowOptionOverrides({});
+    setEditingOptionsIdx(null);
+    setOptionDrafts([]);
+    setBulkOptionText('');
+    setPreviewSearch('');
+    setFilterView('all');
+    if (fileRef.current) fileRef.current.value = '';
+  };
 
   const loadGroups = useCallback(async (objType) => {
     if (!objType) return;
@@ -582,7 +603,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
     const needsOpts = manualForm.type === 'enumeration';
     const optionRows = Array.isArray(manualForm.optionRows) ? manualForm.optionRows : [];
     if (needsOpts && optionRows.length === 0) { onShowToast?.('Please add at least one option for dropdown/checkbox properties.', 'error'); return; }
-    const apiOptions = optionRows.map((o, i) => ({ label: o.label, value: o.value || slugify(o.label), displayOrder: i + 1, hidden: false }));
+    const apiOptions = optionRows.map((o, i) => ({ label: o.label, value: o.value || o.label, displayOrder: i + 1, hidden: false }));
     setCreatingSingle(true);
     try {
       if (manualForm.groupName === '__new__') {
@@ -597,7 +618,8 @@ function PropertiesTab({ onShowToast, sharedState }) {
         onShowToast?.(`Property "${manualForm.label}" already exists in HubSpot.`, 'info');
       } else {
         onShowToast?.(`Property "${manualForm.label}" created in group "${targetGroup}"!`, 'success');
-        setManualForm(p => ({ ...p, name:'', label:'', description:'', options:'', optionRows:[], customGroupName:'', autoName:true }));
+        setManualForm(p => ({ ...p, name:'', label:'', description:'', options:'', optionRows:[], customGroupName:'', groupName:targetGroup, autoName:true }));
+        clearFile();
       }
       loadGroups(selectedObject);
       loadExistingProperties(selectedObject);
@@ -633,18 +655,14 @@ function PropertiesTab({ onShowToast, sharedState }) {
   const parseOptions = (optStr) => {
     if (!optStr || !String(optStr).trim()) return [];
     const str = String(optStr).trim();
-    const parts = (str.includes(';') || str.includes('\n'))
-      ? str.split(/[;\n]+/)
-      : str.includes(',')
-      ? str.split(',')
-      : [str];
+    const parts = str.split(/[;\r\n]+/);
     return parts.map((pair, idx) => {
       const [lbl, val] = pair.split('|');
       const cleanLabel = (lbl || '').trim();
       const rawVal = val !== undefined ? val.trim() : cleanLabel;
       const cleanValue = val !== undefined && rawVal
         ? rawVal
-        : cleanLabel.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+        : cleanLabel;
       return { label: cleanLabel, value: cleanValue || `option_${idx + 1}`, displayOrder: idx + 1, hidden: false };
     }).filter(o => o.label);
   };
@@ -790,7 +808,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
     const cleaned = optionDrafts
       .map((o, i) => {
         const lbl = String(o.label || '').trim();
-        const val = String(o.value || '').trim() || lbl.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') || `option_${i + 1}`;
+        const val = String(o.value || '').trim() || lbl || `option_${i + 1}`;
         return { label: lbl, value: val, displayOrder: i + 1, hidden: Boolean(o.hidden) };
       })
       .filter(o => o.label);
@@ -829,8 +847,8 @@ function PropertiesTab({ onShowToast, sharedState }) {
       const ex = (res.results||[]).filter(r=>r.status==='already_exists').length;
       const fa = (res.results||[]).filter(r=>r.status==='failed').length;
       onShowToast?.(`Batch finished: ${cr} created, ${ex} already in portal (skipped), ${fa} failed.`, fa ? 'warning' : 'success');
-      loadGroups(selectedObject);
-      loadExistingProperties(selectedObject);
+      if (res.results?.length && res.results.every(r => ['created', 'already_exists'].includes(r.status))) clearFile();
+      await Promise.all([loadGroups(selectedObject), loadExistingProperties(selectedObject)]);
     } catch (err) { onShowToast?.('Batch property creation failed: ' + err.message, 'error'); }
     finally { setCreatingBatch(false); }
   };
@@ -858,7 +876,6 @@ function PropertiesTab({ onShowToast, sharedState }) {
             <h3 className="text-sm font-bold text-slate-800">1. Select Destination Object</h3>
             <p className="text-xs text-slate-400 mt-0.5">Choose which HubSpot CRM object you want to create properties for.</p>
           </div>
-          {portalMeta && <span className="text-[11.5px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium self-start sm:self-auto">{portalMeta}</span>}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
           <div className="sm:col-span-2">
@@ -1174,7 +1191,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
               <div className="flex items-center justify-end gap-3 mt-2">
                 <button
                   type="button"
-                  onClick={() => { setFileData(null); setRowOverrides({}); setRowOptionOverrides({}); setEditingOptionsIdx(null); }}
+                  onClick={clearFile}
                   disabled={creatingBatch}
                   className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
                 >
@@ -1293,7 +1310,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
                         onChange={e => {
                           const rows = [...manualForm.optionRows];
                           const lbl = e.target.value;
-                          rows[i] = { ...rows[i], label: lbl, value: rows[i].valueEdited ? rows[i].value : lbl.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') };
+                          rows[i] = { ...rows[i], label: lbl, value: rows[i].valueEdited ? rows[i].value : lbl };
                           setManualForm(p => ({ ...p, optionRows: rows }));
                         }}
                         className="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
@@ -1419,7 +1436,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
               <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
                 <input
                   type="text"
-                  placeholder="Quick add (e.g. Active|active; Inactive|inactive or Option A, Option B)"
+                  placeholder="Separate options with ; (e.g. Yes, absolutely.; No, thanks.) or use Label|value"
                   value={bulkOptionText}
                   onChange={e => setBulkOptionText(e.target.value)}
                   className="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand/30"
@@ -1462,7 +1479,7 @@ function PropertiesTab({ onShowToast, sharedState }) {
                         rows[i] = {
                           ...rows[i],
                           label: lbl,
-                          value: rows[i].valueEdited ? rows[i].value : lbl.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '')
+                          value: rows[i].valueEdited ? rows[i].value : lbl
                         };
                         setOptionDrafts(rows);
                       }}
@@ -1551,7 +1568,6 @@ export function SchemaManager({ onShowToast, initialTab = 'groups', onNavigate }
   // Shared portal/object state — lifted so both tabs share it without re-fetching
   const [objects, setObjects]           = useState([]);
   const [selectedObject, setSelectedObject] = useState('0-1');
-  const [portalMeta, setPortalMeta]     = useState('');
   const [loadingObjects, setLoadingObjects] = useState(false);
 
   const loadObjects = useCallback(async (refresh = false) => {
@@ -1559,7 +1575,6 @@ export function SchemaManager({ onShowToast, initialTab = 'groups', onNavigate }
     try {
       const cat = await request(`/api/hubspot/objects${refresh ? '?refresh=true' : ''}`);
       setObjects(cat.objects || []);
-      setPortalMeta(`${cat.portalName ?? 'HubSpot'} · Portal ${cat.portalId}`);
       if (!selectedObject && cat.objects?.length) setSelectedObject(cat.objects[0].objectTypeId);
     } catch (err) {
       onShowToast?.('Failed to load portal objects: ' + err.message, 'error');
@@ -1570,7 +1585,7 @@ export function SchemaManager({ onShowToast, initialTab = 'groups', onNavigate }
 
   useEffect(() => { loadObjects(); }, [loadObjects]);
 
-  const sharedState = { objects, selectedObject, setSelectedObject, portalMeta, loadingObjects, loadObjects };
+  const sharedState = { objects, selectedObject, setSelectedObject, loadingObjects, loadObjects };
 
   return (
     <PageShell

@@ -229,22 +229,22 @@ export class HubspotSchema {
           if (typeof opt === 'object' && opt !== null) {
             return {
               label: String(opt.label || opt.value || `Option ${idx + 1}`),
-              value: String(opt.value ?? '').trim() || normalizeIdentifier(opt.label || `option_${idx + 1}`),
+              value: String(opt.value ?? '').trim() ? String(opt.value) : String(opt.label || `option_${idx + 1}`),
               displayOrder: opt.displayOrder ?? idx,
               hidden: Boolean(opt.hidden)
             };
           }
           return {
             label: String(opt).trim(),
-            value: normalizeIdentifier(opt) || `option_${idx + 1}`,
+            value: String(opt).trim() || `option_${idx + 1}`,
             displayOrder: idx
           };
         });
       } else if (typeof options === 'string' && options.trim()) {
-        const parts = options.split(/[;,|]/).map(s => s.trim()).filter(Boolean);
+        const parts = options.split(/[;\r\n]+/).map(s => s.trim()).filter(Boolean);
         body.options = parts.map((opt, idx) => ({
-          label: opt,
-          value: normalizeIdentifier(opt) || `option_${idx + 1}`,
+          label: opt.split('|')[0].trim(),
+          value: opt.includes('|') ? opt.slice(opt.indexOf('|') + 1).trim() || opt.split('|')[0].trim() : opt,
           displayOrder: idx
         }));
       }
